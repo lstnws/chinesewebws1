@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小熊波波和動物朋友：把字句闖關</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@700;900&display=swap" rel="stylesheet">
+<script type="application/zense-manifest">
+{
+  "collections": {
+    "progress": { "scope": "viewer", "fields": { "bestStars": "number", "lastPlayed": "date" } },
+    "wall": { "scope": "shared", "fields": { "sceneId": "string", "sentence": "string", "studentNo": "number" }, "index": ["sceneId"] },
+    "wall3": { "scope": "shared", "fields": { "verb": "string", "sentence": "string", "studentNo": "number", "who": "string", "whoEmoji": "string", "what": "string", "whatEmoji": "string", "bg": "string", "extra": "string", "img1": "text", "img2": "text", "img3": "text" }, "index": ["verb"] }
+  },
+  "evaluation": true
+}
+</script>
+<style>
+  :root {
+    --bg: #FFF7EC;
+    --surface: #FFFFFF;
+    --text: #2B2733;
+    --muted: #6A6475;
+    --accent: #C9561A;
+    --accent-soft: #FFE8D6;
+    --border: rgba(60, 40, 20, 0.10);
+    --ok: #1E7F4F;
+    --ok-soft: #E2F5EA;
+    --bad: #C0293F;
+    --bad-soft: #FDE7EA;
+    --who: #2459C4; --who-bg: #E5EDFC;
+    --ba: #C0293F; --ba-bg: #FDE4E8;
+    --what: #1C7D4E; --what-bg: #DFF4E8;
+    --do: #A84F0A; --do-bg: #FDEEDC;
+    --shadow: 0 1px 2px rgba(60,40,20,.06), 0 8px 24px rgba(60,40,20,.08);
+    --ease-in: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  html { font-size: 16px; }
+  html.big { font-size: 21px; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    transition: transform .15s var(--ease-in), background .2s, box-shadow .2s, opacity .2s;
+  }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #3B82F6; outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    background: rgba(255, 247, 236, .85);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar .title { font-weight: 800; font-size: 1.05rem; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 0 16px; border-radius: 999px;
+    background: var(--surface); color: var(--text); font-weight: 600;
+    box-shadow: var(--shadow);
+  }
+  .pill[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .stars { font-variant-numeric: tabular-nums; background: #FFF1C9; }
+  .pill svg { width: 18px; height: 18px; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+  main.wide { max-width: 1400px; }
+  .screen { display: none; animation: enter .45s var(--ease-in); }
+  .screen.active { display: block; }
+  @keyframes enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  .card { background: var(--surface); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+  h1 { font-size: 1.9rem; margin: 0 0 8px; font-weight: 800; }
+  h2 { font-size: 1.4rem; margin: 0 0 6px; font-weight: 800; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+
+  .btn {
+    min-height: 52px; padding: 0 26px; border-radius: 999px;
+    font-weight: 800; font-size: 1.1rem;
+    background: var(--accent); color: #fff;
+    box-shadow: 0 4px 0 #9A3F10;
+  }
+  .btn:hover:not(:disabled) { background: #B54C14; }
+  .btn.secondary { background: var(--surface); color: var(--text); box-shadow: 0 3px 0 rgba(60,40,20,.15), var(--shadow); }
+  .btn.secondary:hover:not(:disabled) { background: #FFF3E6; }
+  .btn.green { background: var(--ok); box-shadow: 0 4px 0 #13583A; }
+  .btn.small { min-height: 44px; padding: 0 18px; font-size: 1rem; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .center { justify-content: center; }
+
+  /* Home */
+  .hero { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; }
+  .bear { font-size: 5.5rem; line-height: 1; animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
+  .stage-btn {
+    text-align: left; padding: 18px; border-radius: 16px; background: var(--surface);
+    box-shadow: var(--shadow); color: var(--text); min-height: 150px;
+    display: flex; flex-direction: column; gap: 6px; border: 2px solid transparent;
+  }
+  .stage-btn:hover { border-color: var(--accent); }
+  .stage-btn .num { font-size: .85rem; font-weight: 800; color: var(--accent); }
+  .stage-btn .name { font-size: 1.25rem; font-weight: 800; }
+  .stage-btn .emo { font-size: 2rem; }
+  .note { font-size: .9rem; color: var(--muted); margin-top: 14px; }
+
+  .formula { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin: 10px 0 4px; }
+  .formula span.f { padding: 6px 14px; border-radius: 999px; font-weight: 800; }
+  .formula .plus { color: var(--muted); font-weight: 800; }
+  .who  { background: var(--who-bg);  color: var(--who); }
+  .ba   { background: var(--ba-bg);   color: var(--ba); }
+  .what { background: var(--what-bg); color: var(--what); }
+  .do   { background: var(--do-bg);   color: var(--do); }
+
+  .stage-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .stage-head .emo { font-size: 2.4rem; }
+
+  /* Room */
+  .room {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+    padding: 12px; border-radius: 16px;
+    background: linear-gradient(#FDF3E3, #F5E2C8);
+    box-shadow: inset 0 -10px 0 #E7CBA4;
+  }
+  .spot { text-align: center; padding: 6px 2px 10px; }
+  .spot .it { font-size: 2.2rem; display: inline-block; transition: transform .6s var(--ease-move), filter .6s; }
+  .spot.messy .it { filter: saturate(.6); }
+  .spot .st { font-size: .75rem; font-weight: 600; color: var(--muted); }
+  .spot.tidy .it { transform: none !important; animation: pop .6s var(--ease-in); }
+  .spot.tidy .st { color: var(--ok); }
+  @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+  /* Build */
+  .q-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px 0 6px; flex-wrap: wrap; }
+  .progress { flex: 1; min-width: 140px; height: 10px; border-radius: 999px; background: #EFE4D6; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .4s var(--ease-move); }
+  .task { font-size: 1.15rem; font-weight: 600; }
+  .zone {
+    min-height: 96px; border-radius: 16px; padding: 14px; display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; transition: background .2s, border-color .2s;
+  }
+  .zone.answer { background: #FFFBF5; border: 3px dashed rgba(201, 86, 26, .35); margin: 10px 0; }
+  .zone.answer.over { background: var(--accent-soft); border-color: var(--accent); }
+  .zone.pool { background: #F6EFE6; justify-content: center; }
+  .zone .placeholder { color: var(--muted); font-size: 1rem; width: 100%; text-align: center; pointer-events: none; }
+  .wcard {
+    min-height: 60px; min-width: 60px; padding: 8px 20px; border-radius: 14px;
+    background: var(--surface); color: var(--text); font-size: 1.7rem; font-weight: 800;
+    box-shadow: 0 4px 0 rgba(60,40,20,.18), var(--shadow);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    animation: pop .3s var(--ease-in);
+  }
+  .wcard.isba { color: var(--ba); }
+  .wcard.dragging { opacity: .3; }
+  .ghost {
+    position: fixed; z-index: 100; pointer-events: none; margin: 0;
+    transform: translate(-50%, -50%) scale(1.08) rotate(-2deg);
+    box-shadow: 0 16px 32px rgba(60,40,20,.25);
+  }
+  .stop { font-size: 1.7rem; font-weight: 800; color: var(--muted); }
+  .feedback {
+    border-radius: 14px; padding: 14px 16px; margin: 10px 0; font-size: 1.1rem; font-weight: 600;
+    animation: enter .3s var(--ease-in);
+  }
+  .feedback.ok { background: var(--ok-soft); color: var(--ok); }
+  .feedback.bad { background: var(--bad-soft); color: var(--bad); }
+  .feedback.info { background: #EEF2FF; color: #3730A3; }
+  .feedback .ans { display: block; font-size: 1.4rem; color: var(--text); margin-top: 4px; }
+
+  /* Write */
+  .scene {
+    display: flex; align-items: center; justify-content: center;
+    padding: 0; border-radius: 16px; overflow: hidden;
+    background: linear-gradient(#EAF6FF, #FFF7EC);
+    aspect-ratio: 4 / 3; max-height: 52vh; margin: 0 auto; width: 100%;
+  }
+  .scene img { width: 100%; height: 100%; object-fit: contain; display: block; animation: enter .45s var(--ease-in); }
+  .scene .fallback { font-size: 5rem; }
+  /* Picture + animal guide side by side */
+  .write-top { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; align-items: stretch; }
+  .write-top .scene { margin: 0; }
+  .guide {
+    background: #FFFBF2; border: 2px dashed #F2D2B6; border-radius: 16px; padding: 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .guide h3 { margin: 0 0 2px; font-size: 1.05rem; text-align: center; color: var(--accent); }
+  .guide .sub { font-size: .8rem; color: var(--muted); text-align: center; margin: -4px 0 4px; }
+  .guide-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1; }
+  .animal {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    min-height: 64px; padding: 4px 2px; border-radius: 12px; background: var(--surface);
+    box-shadow: 0 1px 2px rgba(60,40,20,.08); color: var(--text);
+  }
+  .animal:hover { background: #FFF1C9; }
+  .animal .ae { font-size: 1.7rem; line-height: 1.1; }
+  .animal .an { font-size: 1.45rem; font-weight: 800; letter-spacing: .04em; line-height: 1.25; color: var(--who); }
+  .guide-list .animal:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .gifts { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 6px; }
+  .gifts .lab { font-weight: 800; color: var(--muted); }
+  .gift {
+    min-height: 48px; padding: 0 20px; border-radius: 999px; background: #FFF1C9; color: var(--text);
+    font-weight: 800; font-size: 1.35rem; box-shadow: 0 3px 0 rgba(160,110,10,.25);
+  }
+  .gift:hover { background: #FFE69A; }
+  .instr { font-size: 1.25rem; font-weight: 800; text-align: center; margin: 14px 0 4px; }
+  textarea.say {
+    width: 100%; min-height: 96px; resize: vertical; border-radius: 16px;
+    border: 3px solid #F2D2B6; background: #FFFBF5; padding: 14px 16px;
+    font: inherit; font-size: 1.7rem; font-weight: 600; line-height: 1.4;
+  }
+  .count { text-align: right; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 8px 0 2px; }
+  .keys { display: flex; gap: 8px; flex-wrap: wrap; }
+  .key {
+    min-width: 56px; min-height: 48px; padding: 0 14px; border-radius: 12px; background: var(--surface);
+    font-size: 1.5rem; font-weight: 800; color: var(--text); box-shadow: 0 2px 0 rgba(60,40,20,.15), 0 1px 4px rgba(60,40,20,.08);
+  }
+  .key.small { font-size: 1rem; }
+  .key:hover { background: #FFF1C9; }
+  .hw-btn {
+    min-height: 48px; padding: 0 16px; border-radius: 999px; background: #E5EDFC; color: var(--who);
+    font-weight: 800; font-size: 1.05rem;
+  }
+  .hw-btn:hover { background: #D6E3FB; }
+  .hw-tip {
+    margin: 10px 0 4px; padding: 14px 16px; border-radius: 14px; background: #EEF4FF; border: 2px solid #C9D9F8;
+    animation: enter .3s var(--ease-in);
+  }
+  .hw-tip[hidden] { display: none; }
+  .hw-tip h4 { margin: 0 0 6px; font-size: 1.15rem; color: var(--who); }
+  .hw-tip ol { margin: 0 0 8px; padding-left: 1.4em; font-size: 1.05rem; }
+  .hw-tip li { margin: 3px 0; }
+  .hw-tip .tiny { font-size: .9rem; color: var(--muted); margin: 0; }
+  .globe { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+
+  /* Wall */
+  .wall-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .wall-bar .grow { flex: 1; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .fchip {
+    min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--surface); color: var(--text);
+    font-weight: 600; box-shadow: var(--shadow); display: inline-flex; align-items: center; gap: 6px;
+  }
+  .fchip .n { font-size: .8rem; background: #F1EAE1; border-radius: 999px; padding: 0 8px; font-variant-numeric: tabular-nums; }
+  .fchip[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .fchip[aria-pressed="true"] .n { background: rgba(255,255,255,.25); }
+  .wall { columns: 4 240px; column-gap: 14px; }
+  .post {
+    break-inside: avoid; margin: 0 0 14px; border-radius: 16px; background: var(--surface);
+    box-shadow: var(--shadow); overflow: hidden; cursor: pointer; border: 2px solid transparent;
+    animation: enter .4s var(--ease-in); display: block; width: 100%; text-align: left; padding: 0; color: var(--text);
+  }
+  .post:hover { border-color: var(--accent); }
+  .post.mine { border-color: #F2B98F; }
+  .post .mini { aspect-ratio: 4 / 3; background: linear-gradient(#EAF6FF, #FFF7EC); }
+  .post .mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .post .txt { padding: 12px 14px 6px; font-size: 1.45rem; font-weight: 800; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+  .post .meta { display: flex; justify-content: space-between; align-items: center; padding: 0 14px 10px; font-size: .85rem; color: var(--muted); }
+  .post .tag { background: #FFF1C9; border-radius: 999px; padding: 0 8px; font-weight: 600; }
+  .empty { text-align: center; padding: 40px 16px; color: var(--muted); font-size: 1.1rem; }
+  .spinner { width: 36px; height: 36px; border-radius: 50%; border: 4px solid #F0E2D2; border-top-color: var(--accent); margin: 0 auto 10px; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Spotlight */
+  .spot-ov {
+    position: fixed; inset: 0; z-index: 60; background: rgba(43, 39, 51, .55);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .spot-ov.open { display: flex; animation: fade .25s var(--ease-in); }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .spot-card {
+    width: min(1000px, 100%); max-height: calc(100dvh - 32px); overflow: auto;
+    background: var(--surface); border-radius: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.25);
+    animation: enter .35s var(--ease-in);
+  }
+  .spot-card .scene { border-radius: 20px 20px 0 0; max-height: 46vh; }
+  .spot-text { font-size: 3rem; font-weight: 800; text-align: center; padding: 24px 20px 6px; line-height: 1.35; white-space: pre-wrap; word-break: break-word; }
+  .spot-meta { text-align: center; color: var(--muted); padding-bottom: 6px; }
+  .spot-tools { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 14px 16px 20px; }
+  .icon-btn { min-width: 52px; justify-content: center; }
+  .spot-q { text-align: center; font-size: 1.05rem; color: var(--muted); padding: 0 16px; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  @media (max-width: 600px) {
+    .stages { grid-template-columns: 1fr; }
+    .stage-btn { min-height: auto; }
+    .room { grid-template-columns: repeat(3, 1fr); }
+    .hero { grid-template-columns: 1fr; text-align: center; }
+    .wcard { font-size: 1.4rem; }
+    .topbar .title { font-size: .95rem; }
+    .scene { max-height: 40vh; }
+    .write-top { grid-template-columns: 1fr; }
+    .guide-list { grid-template-columns: repeat(3, 1fr); }
+    .guide-list .animal:last-child:nth-child(odd) { grid-column: auto; }
+    .animal .an { font-size: 1.2rem; }
+    .spot-text { font-size: 2rem; }
+    .spot-card .scene { max-height: 34vh; }
+    textarea.say { font-size: 1.35rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  /* iPad 直放時也保持橫放的排版：圖畫與動物圖鑑並排 */
+  @media (orientation: portrait) and (min-width: 601px) {
+    .write-top { grid-template-columns: minmax(0, 1fr) 220px; }
+    .scene { max-height: 40vh; }
+    .spot-card .scene { max-height: 36vh; }
+  }
+  /* ---------- 封面頁 ---------- */
+  .cover {
+    position: fixed; inset: 0; z-index: 10000; overflow: auto;
+    display: flex; align-items: flex-start; justify-content: center; padding: 2.5vh 16px 16px;
+    background: #CFEFC4 url('https://files.zenseai.io/creative-studio/5b291b7c-6640-4f57-8b82-14685feb49a1/2026-11-18_7524_0_Wide_landscape_children_s_pict.png') center bottom / cover no-repeat;
+  }
+  .cover[hidden] { display: none; }
+  body.cover-open { overflow: hidden; }
+  .cover-card {
+    width: 100%; max-width: 620px; text-align: center;
+    background: rgba(255, 255, 255, .82); border-radius: 26px; padding: 10px 18px 14px;
+    box-shadow: 0 8px 30px rgba(40, 70, 20, .22); animation: enter .6s var(--ease-in);
+  }
+  .fun { font-family: "ZCOOL KuaiLe", "Noto Sans TC", "PingFang TC", sans-serif; font-weight: 400; }
+  .cover-class {
+    display: inline-block; font-size: 2.9rem; line-height: 1.15; color: #fff;
+    font-family: "Zen Maru Gothic", "Arial Rounded MT Bold", "PingFang TC", sans-serif; font-weight: 900; letter-spacing: .04em;
+    background: #FF8A3D; padding: 2px 28px 6px; border-radius: 999px;
+    box-shadow: 0 5px 0 #D9661C; transform: rotate(-4deg); animation: bob 2.6s ease-in-out infinite;
+  }
+  .cover-title {
+    margin: 6px 0 0; font-size: 3.6rem; line-height: 1.1; color: #2459C4; letter-spacing: .04em;
+    text-shadow: 3px 3px 0 #FFE08A, -2px -2px 0 #fff;
+  }
+  .cover-title .ba { color: var(--ba); display: inline-block; animation: bob 2.2s ease-in-out infinite; }
+  .cover-ask { font-size: 1.15rem; font-weight: 800; margin: 2px 0 6px; }
+  .cover-welcome { font-size: 1.45rem; color: #1C7D4E; margin: 4px 0 4px; line-height: 1.3; }
+  .cover-welcome .ba { background: none; color: var(--ba); }
+
+  /* ---------- 童趣蘑菇森林圖框（主頁） ---------- */
+  .mush {
+    position: relative; overflow: visible;
+    background-color: #FFFDF3;
+    background-image:
+      radial-gradient(circle at 18px 18px, rgba(255, 214, 120, .35) 0 6px, transparent 7px),
+      radial-gradient(circle at calc(100% - 22px) 26px, rgba(140, 200, 110, .30) 0 8px, transparent 9px);
+    border: 4px solid #C99A62; border-bottom: 10px solid #7CC36A;
+    border-radius: 30px;
+    box-shadow: 0 0 0 4px #FFF3DC, 0 8px 22px rgba(80, 60, 20, .16);
+  }
+  .mush::before {
+    content: '🍄'; position: absolute; top: -22px; left: -12px; font-size: 2.3rem;
+    transform: rotate(-14deg); pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.15));
+  }
+  .mush::after {
+    content: '🌿🍄'; position: absolute; bottom: -20px; right: -8px; font-size: 1.7rem;
+    pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.12));
+  }
+  .stage-btn.mush { border: 4px solid #C99A62; border-bottom: 10px solid #7CC36A; }
+  .stage-btn.mush:hover { border-color: var(--accent); border-bottom-color: #5FAE4C; background-color: #FFF8E4; }
+  .stages { margin-top: 26px; gap: 22px; }
+  .stage-btn.mush::before { font-size: 1.8rem; top: -18px; left: -10px; }
+  .stage-btn.mush::after { content: '🌱'; font-size: 1.4rem; bottom: -16px; right: -4px; }
+  .hero.mush { padding: 22px 26px; }
+  .bear-photo {
+    width: 220px; aspect-ratio: 1; object-fit: cover; display: block;
+    border-radius: 24px; border: 5px solid #fff; box-shadow: 0 4px 14px rgba(60, 40, 20, .2);
+    transform: rotate(-3deg);
+  }
+  @media (max-width: 600px) { .bear-photo { width: 160px; margin: 0 auto; } }
+
+  /* ---------- 第一關開首 ---------- */
+  .intro-card { text-align: center; margin-bottom: 14px; padding: 14px; }
+  .intro-text { font-size: 1.5rem; font-weight: 800; color: var(--accent); margin: 0 0 10px; line-height: 1.4; }
+  .intro-img {
+    width: 100%; max-height: 42vh; object-fit: contain; display: block; margin: 0 auto;
+    border-radius: 16px; background: #FFF7EC;
+  }
+  .build-instr {
+    font-size: 1.2rem; font-weight: 800; text-align: center; color: var(--text);
+    background: #FFF1C9; border-radius: 14px; padding: 8px 14px; margin: 0 0 10px;
+  }
+  .no-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin: 0 0 10px; }
+  .no-btn {
+    min-height: 44px; border-radius: 12px; background: #fff; color: var(--text);
+    border: 3px solid #F2D2B6; font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; padding: 0;
+  }
+  .no-btn:hover { background: #FFF1C9; }
+  .no-btn[aria-pressed="true"] { background: #FF8A3D; border-color: #D9661C; color: #fff; transform: scale(1.08); }
+  #coverGo { min-height: 52px; font-size: 1.25rem; padding: 0 28px; }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(-2deg); } }
+  @media (max-height: 700px) {
+    .cover-title { font-size: 3rem; }
+    .cover-class { font-size: 2.4rem; }
+  }
+  @media (max-width: 600px) { .no-grid { grid-template-columns: repeat(8, 1fr); } .cover-title { font-size: 2.8rem; } }
+  /* ---------- 關卡鎖 ---------- */
+  .stage-btn.locked { filter: grayscale(.55); opacity: .8; }
+  .stage-btn.locked .num::after { content: ' 🔒'; }
+  .stage-btn.passed .num::after { content: ' ✅'; }
+  .w2-prog { margin-left: auto; white-space: nowrap; }
+  .lock-ov {
+    position: fixed; inset: 0; z-index: 10001; background: rgba(30, 20, 10, .55);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .lock-ov[hidden], .treasure-ov[hidden] { display: none; }
+  .lock-card {
+    background: #fff; border-radius: 28px; padding: 24px 36px 26px; text-align: center; max-width: 460px;
+    box-shadow: 0 0 0 8px #F2D2B6, 0 20px 60px rgba(0,0,0,.35); animation: trPop .35s var(--ease-in) both;
+  }
+  .lock-ico { font-size: 6.5rem; line-height: 1; display: inline-block; animation: lockShake .7s .25s ease-in-out both; }
+  .lock-txt { font-size: 2.4rem; color: var(--bad); margin: 8px 0 4px; }
+  .lock-sub { font-size: 1.15rem; font-weight: 700; color: var(--muted); margin: 0 0 16px; }
+  @keyframes lockShake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-16deg); } 40% { transform: rotate(14deg); } 60% { transform: rotate(-10deg); } 80% { transform: rotate(6deg); } }
+  /* ---------- 寶箱獎勵 ---------- */
+  .treasure-ov {
+    position: fixed; inset: 0; z-index: 10002; overflow: hidden;
+    background:
+      linear-gradient(rgba(20, 50, 10, .18), rgba(20, 50, 10, .28)),
+      #9ED98A url('https://files.zenseai.io/creative-studio/06a88f78-172b-4742-b411-946f659d0c5f/2026-11-18_7539_0_Wide_landscape_children_s_pict.png') center / cover no-repeat;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px;
+  }
+  .tr-title {
+    font-family: "Chiron GoRound TC", "Zen Maru Gothic", "PingFang TC", sans-serif; font-weight: 900;
+    font-size: min(2.6rem, 5.4vw); line-height: 1.2; white-space: nowrap; letter-spacing: .04em;
+    color: #FFE08A; text-shadow: 0 4px 0 #C9561A; text-align: center; margin: 0;
+    background: rgba(40, 70, 20, .55); padding: 4px 16px 8px; border-radius: 12px; max-width: 100%;
+    animation: trPop .6s .2s var(--ease-in) both; z-index: 3;
+  }
+  .lock-txt { font-family: "Chiron GoRound TC", "Zen Maru Gothic", "PingFang TC", sans-serif; font-weight: 900; }
+  .tr-wrap { position: relative; width: min(88vw, 820px, calc((100vh - 230px) * 1.5556)); aspect-ratio: 14 / 9; z-index: 2; }
+  .chest { position: absolute; left: 50%; bottom: 4%; width: 210px; height: 160px; margin-left: -105px; animation: trShake .9s ease-in-out 2, chestOut .6s 2.9s ease-in forwards; }
+  .chest .base {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 100px; z-index: 1;
+    background: linear-gradient(#B8651E, #7E3F10); border: 6px solid #F2B230; border-radius: 10px 10px 18px 18px;
+    box-shadow: 0 12px 0 rgba(0,0,0,.25);
+  }
+  .chest .base::before { content: ''; position: absolute; left: 50%; top: -6px; bottom: -6px; width: 26px; margin-left: -13px; background: #F2B230; }
+  .chest .lock-dot { position: absolute; left: 50%; top: 12px; width: 36px; height: 40px; margin-left: -18px; background: #FFE08A; border: 4px solid #C98A12; border-radius: 9px; }
+  .chest .lid {
+    position: absolute; bottom: 94px; left: -6px; right: -6px; height: 66px; z-index: 2;
+    background: linear-gradient(#D88534, #A9561A); border: 6px solid #F2B230; border-radius: 70px 70px 8px 8px;
+    transform-origin: 8% 100%; animation: lidOpen .7s 1.8s cubic-bezier(.3, 1.6, .5, 1) forwards;
+  }
+  .chest .glow {
+    position: absolute; left: 50%; bottom: 70px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; z-index: 0;
+    background: radial-gradient(circle, #FFF6C8 0%, rgba(255, 224, 138, .8) 40%, rgba(255, 224, 138, 0) 70%);
+    opacity: 0; animation: trGlow 1.4s 1.9s ease-out forwards;
+  }
+  .tr-photo {
+    position: absolute; inset: 0; border-radius: 20px; overflow: hidden; background: #fff;
+    border: 8px solid #fff; box-shadow: 0 0 0 6px #F2B230, 0 24px 70px rgba(0,0,0,.55);
+    opacity: 0; transform: translateY(32%) scale(.1); animation: photoUp 1.1s 2.3s cubic-bezier(.2, 1.3, .4, 1) forwards;
+  }
+  .tr-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+  .tr-sub {
+    color: #fff; font-size: 1.35rem; font-weight: 800; line-height: 1.45; text-align: center; margin: 4px 0 0;
+    background: rgba(40, 70, 20, .62); padding: 6px 20px; border-radius: 14px;
+    animation: trPop .5s 3.3s var(--ease-in) both; z-index: 3;
+  }
+  .tr-sub span { display: block; white-space: nowrap; }
+  #trClose { animation: trPop .5s 3.5s var(--ease-in) both; z-index: 3; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+  .cf { position: absolute; top: -60px; animation-name: trFall; animation-timing-function: linear; animation-fill-mode: both; }
+  @keyframes trPop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+  @keyframes trShake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-6deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(4deg); } }
+  @keyframes lidOpen { to { transform: rotate(-115deg) translateY(-6px); } }
+  @keyframes trGlow { 0% { opacity: 0; transform: scale(1); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(38); } }
+  @keyframes photoUp { to { opacity: 1; transform: none; } }
+  @keyframes chestOut { to { opacity: 0; transform: translateY(50px) scale(.7); } }
+  @keyframes trFall { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(115vh) rotate(560deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .tr-photo, .tr-title, .tr-sub, #trClose, .lock-card { opacity: 1 !important; transform: none !important; }
+    .chest { display: none; }
+  }
+  /* ---------- 最後一關：句子變圖畫 ---------- */
+  .verb-box { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 0 0 6px; }
+  .verb-box .lab { font-weight: 800; font-size: 1.2rem; }
+  .verb-card {
+    font-size: 2.3rem; font-weight: 800; padding: 6px 28px; border-radius: 18px; letter-spacing: .04em;
+    box-shadow: 0 4px 0 rgba(168, 79, 10, .25); animation: verbPop .5s var(--ease-in);
+  }
+  @keyframes verbPop { from { opacity: 0; transform: scale(.5) rotate(-8deg); } to { opacity: 1; transform: none; } }
+  .chips3 { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin: 8px 0; }
+  .chips3 .lab { font-weight: 800; color: var(--who); }
+  .chip3 {
+    min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--who-bg); color: var(--who);
+    font-weight: 800; font-size: 1.15rem; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .chip3:hover { background: #D6E3FB; }
+  .art-wrap { max-width: 640px; margin: 14px auto 4px; }
+  .art-wrap[hidden] { display: none; }
+  .art-cap { text-align: center; font-size: 1.6rem; font-weight: 800; margin: 10px 0 0; }
+  .art-loading {
+    aspect-ratio: 4 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: linear-gradient(#EAF6FF, #FFF7EC); border-radius: 16px; font-size: 1.25rem; font-weight: 800; color: var(--muted);
+  }
+  .art-loading .brush { font-size: 4.5rem; display: inline-block; animation: paint .9s ease-in-out infinite; }
+  @keyframes paint { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg) translateX(10px); } }
+  .gem-box { margin: 14px auto 4px; max-width: 680px; background: #EEF6FF; border: 3px dashed #9BBCF0; border-radius: 18px; padding: 14px 18px; }
+  .gem-box[hidden] { display: none; }
+  .gem-title { margin: 0 0 6px; font-size: 1.35rem; text-align: center; color: var(--who); }
+  .gem-steps { margin: 0 0 10px; padding: 0; list-style: none; font-size: 1.15rem; font-weight: 600; line-height: 1.6; }
+  .gem-prompt {
+    width: 100%; border-radius: 12px; border: 2px solid #C9D8F2; background: #fff; padding: 10px 12px;
+    font: inherit; font-size: 1rem; line-height: 1.5; resize: none; margin-bottom: 8px; color: var(--muted);
+  }
+  .file-btn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .file-hide { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+  .gem-alt { text-align: center; margin: 8px 0 0; }
+  .link-btn { background: none; color: var(--muted); text-decoration: underline; font-size: .95rem; min-height: 44px; padding: 0 8px; box-shadow: none; }
+  .art-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border-radius: 16px; }
+  .post .mini .art-img { border-radius: 0; object-fit: cover; height: 100%; }
+  .scene > .art-img { width: auto; height: 100%; max-width: 100%; border-radius: 0; }
+
+  .art {
+    position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 16px;
+    container-type: inline-size; line-height: 1; user-select: none; -webkit-user-select: none; background: var(--sky);
+  }
+  .art .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 32%; background: var(--gnd); }
+  .art > span { position: absolute; line-height: 1; display: block; }
+  .art .who { left: 8%; bottom: 12%; font-size: 24cqw; animation: aBob 1s ease-in-out 2; }
+  .art .what { left: 56%; bottom: 16%; font-size: 18cqw; width: 1.15em; height: 1.15em; text-align: center; }
+  .art .what .obj { display: block; }
+  .art .extra { left: 84%; bottom: 22%; font-size: 9cqw; }
+  .post .mini .art { border-radius: 0; }
+  .scene > .art { width: auto; height: 100%; max-width: 100%; border-radius: 0; }
+  .bg-kitchen   { --sky: linear-gradient(#FFF4DC, #FFE6BC); --gnd: #E2B985; }
+  .bg-bedroom   { --sky: linear-gradient(#EFEAFF, #E2DAFF); --gnd: #D8B48A; }
+  .bg-park      { --sky: linear-gradient(#AEE0FF, #DDF3FF); --gnd: #9BD67F; }
+  .bg-forest    { --sky: linear-gradient(#CDEFC2, #E8F8E0); --gnd: #7CC46A; }
+  .bg-classroom { --sky: linear-gradient(#FFF7E2, #FFEFD0); --gnd: #D6B48A; }
+  .bg-beach     { --sky: linear-gradient(#AEE0FF, #E0F5FF); --gnd: #F5DC9C; }
+  .bg-bathroom  { --sky: linear-gradient(#E3F4FF, #F2FAFF); --gnd: #BFE0EE; }
+  .bg-party     { --sky: linear-gradient(#FFE3EC, #FFF0F4); --gnd: #F3C3D3; }
+  .bg-night     { --sky: linear-gradient(#22336A, #3B4F8A); --gnd: #3F6150; }
+  @keyframes aBob { 0%, 100% { transform: none; } 50% { transform: translateY(-5%); } }
+  @keyframes aIn { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+  @keyframes aPop { 0% { opacity: 0; transform: scale(.2); } 70% { opacity: 1; transform: scale(1.25); } 100% { opacity: 1; transform: none; } }
+  /* 吃光了 */
+  .fx-gone .what { opacity: 0; transform: scale(0); animation: aGone 1.3s .5s both; }
+  @keyframes aGone { 0% { opacity: 1; transform: none; } 25% { transform: scale(.85) rotate(-6deg); } 50% { transform: scale(.6) rotate(6deg); } 75% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(0); } }
+  .fx-gone .plate { left: 56%; bottom: 14%; font-size: 17cqw; animation: aIn .5s 1.7s both; }
+  .fx-gone .yum { left: 24%; bottom: 54%; font-size: 9cqw; animation: aIn .4s 1.9s both; }
+  /* 打破了 */
+  .fx-crash .what { transform: translateY(8%) rotate(28deg); opacity: .6; filter: grayscale(.5); animation: aCrash 1s .4s both; }
+  @keyframes aCrash { 0% { transform: none; opacity: 1; filter: none; } 15% { transform: rotate(-10deg); } 30% { transform: rotate(10deg); } 45% { transform: rotate(-8deg); } 100% { transform: translateY(8%) rotate(28deg); opacity: .6; filter: grayscale(.5); } }
+  .fx-crash .boom { left: 58%; bottom: 30%; font-size: 16cqw; animation: aPop .5s 1s both; }
+  .fx-crash .sh { left: 66%; bottom: 22%; font-size: 4.5cqw; transform: var(--t); animation: aFly .7s 1.1s both; }
+  .fx-crash .s1 { --t: translate(-14cqw, -6cqw) rotate(-40deg); }
+  .fx-crash .s2 { --t: translate(10cqw, -12cqw) rotate(30deg); }
+  .fx-crash .s3 { --t: translate(17cqw, 2cqw) rotate(80deg); }
+  @keyframes aFly { from { opacity: 0; transform: none; } to { opacity: 1; transform: var(--t); } }
+  /* 洗乾淨了 */
+  .fx-clean .what { animation: aClean 1.8s .4s both; }
+  @keyframes aClean { from { filter: sepia(.9) brightness(.55) saturate(.5); } to { filter: none; } }
+  .fx-clean .bub { font-size: 7cqw; bottom: 30%; opacity: .9; transform: var(--t); animation: aFly 1.6s both; }
+  .fx-clean .b1 { left: 54%; --t: translateY(-14cqw); animation-delay: .4s; }
+  .fx-clean .b2 { left: 65%; --t: translate(2cqw, -21cqw); animation-delay: .7s; }
+  .fx-clean .b3 { left: 75%; --t: translateY(-12cqw); animation-delay: 1s; }
+  .fx-clean .spark { left: 73%; bottom: 46%; font-size: 9cqw; animation: aPop .5s 2s both; }
+  /* 推倒了 */
+  .fx-fall .who { animation: aPush .8s .2s both; }
+  @keyframes aPush { 0% { transform: none; } 50% { transform: translateX(9cqw); } 100% { transform: none; } }
+  .fx-fall .what { transform-origin: 85% 95%; transform: rotate(90deg); animation: aFall .9s .7s cubic-bezier(.5, 0, .8, .4) both; }
+  @keyframes aFall { 0% { transform: none; } 25% { transform: rotate(-8deg); } 100% { transform: rotate(90deg); } }
+  .fx-fall .dizzy { left: 64%; bottom: 38%; font-size: 9cqw; animation: aPop .5s 1.6s both; }
+  /* 搬走了 */
+  .fx-move .who { transform: translateX(48cqw); animation: aMoveWho 1.8s .3s both; }
+  @keyframes aMoveWho { 0% { transform: none; } 40% { transform: translateX(26cqw); } 100% { transform: translateX(48cqw); } }
+  .fx-move .what { transform: translateX(22cqw); animation: aMoveWhat 1.1s 1s both; }
+  @keyframes aMoveWhat { from { transform: none; } to { transform: translateX(22cqw); } }
+  .fx-move .dust { left: 22%; bottom: 12%; font-size: 10cqw; animation: aIn .5s 1.5s both; }
+  /* 吹熄了 */
+  .fx-blow .wind { left: 32%; bottom: 40%; font-size: 9cqw; opacity: .9; --t: translateX(14cqw); transform: var(--t); animation: aFly 1.2s .4s both; }
+  .fx-blow .flame { left: 62%; bottom: 42%; font-size: 7cqw; opacity: 0; transform: scale(.2) translateY(-20%); animation: aOut .4s 1.4s both; }
+  @keyframes aOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.2) translateY(-20%); } }
+  .fx-blow .smoke { left: 62%; bottom: 46%; font-size: 7cqw; opacity: .8; --t: translateY(-4cqw); transform: var(--t); animation: aFly 1s 1.7s both; }
+  /* 撕破了 */
+  .fx-tear .what .half { position: absolute; inset: 0; }
+  .fx-tear .what .half.l { clip-path: inset(0 50% 0 0); transform: translateX(-14%) rotate(-14deg); animation: aTearL .8s .7s both; }
+  .fx-tear .what .half.r { clip-path: inset(0 0 0 50%); transform: translateX(14%) rotate(14deg); animation: aTearR .8s .7s both; }
+  @keyframes aTearL { from { transform: none; } to { transform: translateX(-14%) rotate(-14deg); } }
+  @keyframes aTearR { from { transform: none; } to { transform: translateX(14%) rotate(14deg); } }
+  .fx-tear .rip { left: 63%; bottom: 46%; font-size: 8cqw; animation: aPop .4s 1.2s both; }
+  /* 找到了 */
+  .fx-found .glow {
+    left: 50%; bottom: 6%; width: 32cqw; height: 32cqw; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 230, 120, .95), rgba(255, 230, 120, 0) 70%); animation: aIn .6s .3s both;
+  }
+  .fx-found .what { animation: aFound .8s .5s both; }
+  @keyframes aFound { 0% { opacity: 0; transform: scale(.2) translateY(30%); } 70% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: none; } }
+  .fx-found .bang { left: 20%; bottom: 54%; font-size: 10cqw; animation: aPop .4s 1.2s both; }
+  .fx-found .spark { left: 74%; bottom: 46%; font-size: 8cqw; animation: aPop .4s 1.4s both; }
+  /* 句子牆的小圖：直接顯示最後畫面 */
+  .art.still * { animation: none !important; }
+  a.gem-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+  .gem-alt a { word-break: break-all; }
+</style>
+</head>
+<body class="cover-open">
+<!-- COVER -->
+<div class="cover" id="cover" role="dialog" aria-modal="true" aria-labelledby="coverTitle">
+  <div class="cover-card">
+    <div class="cover-class fun">2A班</div>
+    <h1 class="cover-title fun" id="coverTitle">「<span class="ba">把</span>」字句森林</h1>
+    <p class="cover-welcome fun">歡迎來到「<span class="ba">把</span>」字句森林的闖關遊戲！</p>
+    <p class="cover-ask">👇🏻 請點選你的學號</p>
+    <div class="no-grid" id="noGrid" role="group" aria-label="學號"></div>
+    <button class="btn green" id="coverGo" disabled>請先選學號</button>
+  </div>
+</div>
+<div class="topbar">
+  <button class="pill" id="homeBtn" aria-label="回到主頁"><i data-lucide="house"></i><span>主頁</span></button>
+  <div class="title">🐻 波波和動物朋友</div>
+  <span class="pill stars" aria-live="polite">⭐ <span id="starCount">0</span></span>
+  <button class="pill" id="noBtn" aria-label="更改學號">🎒 <span id="noLabel">--</span></button>
+  <button class="pill" id="bigBtn" aria-pressed="false" aria-label="大字模式"><i data-lucide="type"></i><span>大字</span></button>
+</div>
+
+<main id="main">
+  <!-- HOME -->
+  <section class="screen active" id="home">
+    <div class="card hero mush">
+      <img class="bear-photo" src="https://files.zenseai.io/creative-studio/58cef55d-2c00-4012-be63-7360f8fed9bd/2026-11-18_7525_0_Cute_warm_children_s_picture_b.png" alt="小熊波波和動物朋友的合照" decoding="async">
+      <div>
+        <h1>波波和動物朋友</h1>
+        <p>我們一起運用「<strong style="color:var(--ba)">把</strong>」字句闖關吧！</p>
+        <div class="formula" aria-label="把字句公式">
+          <span class="f who">誰</span><span class="plus">＋</span>
+          <span class="f ba">把</span><span class="plus">＋</span>
+          <span class="f what">甚麼</span><span class="plus">＋</span>
+          <span class="f do">怎樣了</span>
+        </div>
+      </div>
+    </div>
+    <div class="stages">
+      <button class="stage-btn mush" data-go="build">
+        <span class="emo">🧩</span><span class="num">第一關</span><span class="name">詞語排排坐</span>
+        <span class="muted">拖動詞卡，砌出把字句，幫波波收拾房間</span>
+      </button>
+      <button class="stage-btn mush locked" data-go="write" id="stage2Btn">
+        <span class="emo">🐾</span><span class="num">第二關</span><span class="name">看圖寫句子</span>
+        <span class="muted">看看動物朋友做了甚麼，自己寫一句把字句</span>
+      </button>
+      <button class="stage-btn mush locked" data-go="final" id="stage3Btn">
+        <span class="emo">🎨</span><span class="num">最後一關</span><span class="name">句子變圖畫</span>
+        <span class="muted">用抽到的動作詞寫把字句，句子會變成卡通圖畫</span>
+      </button>
+      <button class="stage-btn mush" data-go="wall" id="wallBtn">
+        <span class="emo">📌</span><span class="num">全班分享</span><span class="name">句子牆</span>
+        <span class="muted">看看大家的句子圖畫，一起討論對不對</span>
+      </button>
+    </div>
+    <p class="note" id="saveNote"></p>
+  </section>
+
+  <!-- BUILD -->
+  <section class="screen" id="build">
+    <div class="stage-head"><span class="emo">🧩</span><div><h2>第一關：詞語排排坐</h2></div></div>
+    <div class="card intro-card">
+      <p class="intro-text">小熊波波的房間亂糟糟，請你跟動物們一起幫助牠吧！</p>
+      <img class="intro-img" src="https://files.zenseai.io/creative-studio/fedd2259-814b-447e-90e9-0369e6119168/2026-11-18_7526_0_Cute_warm_children_s_picture_b.png" alt="小熊波波亂糟糟的房間：書本、玩具、衣服、垃圾、牀鋪都亂糟糟，窗戶沒關好" decoding="async">
+    </div>
+    <div class="room" id="room" aria-label="波波的房間"></div>
+    <div class="q-top">
+      <span class="task" id="qLabel">第 1 題</span>
+      <div class="progress" aria-hidden="true"><div id="qBar"></div></div>
+    </div>
+    <div class="card">
+      <p class="build-instr">👉 把詞卡拖到框內（或點一下詞卡），砌出正確的把字句。</p>
+      <div class="zone answer" id="answerZone" aria-label="答案框"></div>
+      <div class="zone pool" id="poolZone" aria-label="詞卡"></div>
+      <div id="buildFb" aria-live="polite"></div>
+      <div class="row center" style="margin-top:12px">
+        <button class="btn secondary" id="resetCards">重新排</button>
+        <button class="btn" id="checkBtn" disabled>檢查答案</button>
+        <button class="btn green" id="nextQ" style="display:none">下一題 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WRITE -->
+  <section class="screen" id="write">
+    <div class="stage-head"><span class="emo">🐾</span><div><h2>第二關：看圖寫句子</h2><div class="muted">看看動物朋友做了甚麼？用「把」字寫一句完整的句子。</div></div><span class="task w2-prog" id="w2Prog">已完成 0 / 4 題</span></div>
+    <div class="card">
+      <div class="write-top">
+        <div class="scene" id="scene" aria-live="polite"></div>
+        <aside class="guide" aria-label="動物圖鑑">
+          <h3>📖 動物圖鑑</h3>
+          <p class="sub">點一下名字，可放進句子</p>
+          <div class="guide-list" id="guideList"></div>
+        </aside>
+      </div>
+      <div class="gifts" id="gifts"></div>
+      <div class="formula" aria-label="把字句公式" style="margin-top:4px">
+        <span class="f who">誰</span><span class="plus">＋</span>
+        <span class="f ba">把</span><span class="plus">＋</span>
+        <span class="f what">甚麼</span><span class="plus">＋</span>
+        <span class="f do">怎樣了</span>
+      </div>
+      <p class="instr">✏️ 請用「<span style="color:var(--ba)">把</span>」字，寫出圖中發生的事。</p>
+      <label class="sr" for="say">我的把字句</label>
+      <textarea class="say" id="say" maxlength="40" placeholder="在這裏寫句子…" autocomplete="off"></textarea>
+      <div class="tools">
+        <div class="keys" aria-label="標點和刪除">
+          <button class="key" type="button" data-key="，" aria-label="加入逗號">，</button>
+          <button class="key" type="button" data-key="。" aria-label="加入句號">。</button>
+          <button class="key small" type="button" id="backKey" aria-label="刪除一個字">⌫ 刪除</button>
+        </div>
+        <button class="hw-btn" type="button" id="hwBtn" aria-expanded="false" aria-controls="hwTip">✍️ 不會打字？用手寫</button>
+      </div>
+      <div class="hw-tip" id="hwTip" hidden>
+        <h4>✍️ 怎樣用手寫輸入？</h4>
+        <p style="font-size:1.2rem;font-weight:600;margin:6px 0 0">按鍵盤左下角的 <span class="globe">🌐</span> <strong>地球鍵</strong>，轉到<strong>「手寫」</strong>鍵盤。</p>
+      </div>
+      <div class="count"><span id="sayCount">0</span> / 40</div>
+      <div id="writeFb" aria-live="polite"></div>
+      <div class="row center" style="margin-top:10px">
+        <button class="btn secondary" id="swapPic">🔄 換一幅圖</button>
+        <button class="btn" id="postBtn">✅ 完成這題</button>
+        <button class="btn green" id="nextPic" style="display:none">再寫一句 ▶</button>
+        <button class="btn secondary" id="toWall" style="display:none">去看句子牆 📌</button>
+      </div>
+      <p class="note" id="writeNote" style="text-align:center"></p>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="screen" id="final">
+    <div class="stage-head"><span class="emo">🎨</span><div><h2>最後一關：句子變圖畫</h2></div></div>
+    <div class="card">
+      <div class="verb-box">
+        <span class="lab">🎲 你抽到的動作詞：</span>
+        <span class="verb-card do" id="verbCard" aria-live="polite">—</span>
+        <button class="btn secondary small" id="verbSwap">🎲 換一個</button>
+      </div>
+      <p class="instr">✏️ 請用「<span style="color:var(--ba)">把</span>」字和「<span class="do" id="verbInline" style="padding:0 6px;border-radius:8px">—</span>」寫一句句子。</p>
+      <label class="sr" for="say3">我的把字句</label>
+      <textarea class="say" id="say3" maxlength="40" placeholder="在這裏寫句子…" autocomplete="off"></textarea>
+      <div class="tools">
+        <div class="keys" aria-label="標點和刪除">
+          <button class="key" type="button" data-key3="，" aria-label="加入逗號">，</button>
+          <button class="key" type="button" data-key3="。" aria-label="加入句號">。</button>
+          <button class="key small" type="button" id="backKey3" aria-label="刪除一個字">⌫ 刪除</button>
+        </div>
+        <button class="hw-btn" type="button" id="hwBtn3" aria-expanded="false" aria-controls="hwTip3">✍️ 不會打字？用手寫</button>
+      </div>
+      <div class="hw-tip" id="hwTip3" hidden>
+        <h4>✍️ 怎樣用手寫輸入？</h4>
+        <p style="font-size:1.2rem;font-weight:600;margin:6px 0 0">按鍵盤左下角的 <span class="globe">🌐</span> <strong>地球鍵</strong>，轉到<strong>「手寫」</strong>鍵盤。</p>
+      </div>
+      <div class="count"><span id="sayCount3">0</span> / 40</div>
+      <div id="finalFb" aria-live="polite"></div>
+      <div class="gem-box" id="gemBox" hidden>
+        <h3 class="gem-title">🤖 請 Gemini 幫你畫圖</h3>
+        <ol class="gem-steps">
+          <li><b>① 複製</b>：按「📋 複製畫圖指示」。</li>
+          <li><b>② 去 Gemini</b>：按「🔗 打開 Gemini」，在對話框長按，選「貼上」，再按傳送 ⬆️。</li>
+          <li><b>③ 儲存圖片</b>：圖畫好了，長按圖片，選「儲存影像」（或按下載 ⬇️）。</li>
+          <li><b>④ 回來上載</b>：回到這裏，按「🖼️ 上載圖片」，選剛才的圖片。</li>
+        </ol>
+        <label class="sr" for="gemPrompt">畫圖指示</label>
+        <textarea class="gem-prompt" id="gemPrompt" readonly rows="3"></textarea>
+        <div class="row center">
+          <button class="btn" type="button" id="copyPrompt">📋 複製畫圖指示</button>
+          <a class="btn secondary gem-link" id="gemLink" href="https://gemini.google.com/app" target="_blank" rel="noopener">🔗 打開 Gemini</a>
+          <label class="btn green file-btn" for="imgFile">🖼️ 上載圖片</label>
+        </div>
+        <input type="file" id="imgFile" accept="image/*" class="file-hide">
+        <p class="gem-alt">Gemini 網址：<a href="https://gemini.google.com/app" target="_blank" rel="noopener" style="font-weight:800;color:var(--who)">https://gemini.google.com/app</a>　<button type="button" class="link-btn" id="copyGemUrl">📋 複製網址</button></p>
+      </div>
+      <div class="art-wrap" id="artWrap" hidden>
+        <div id="artBox"></div>
+        <p class="art-cap" id="artCap"></p>
+      </div>
+      <div class="row center" style="margin-top:10px">
+        <button class="btn" id="makeArt" disabled>✅ 檢查句子</button>
+        <label class="btn secondary file-btn" for="imgFile" id="reImg" style="display:none">🔄 換一張圖片</label>
+        <button class="btn secondary" id="reArt" style="display:none">🔄 再變一次</button>
+        <button class="btn green" id="post3" style="display:none">📌 貼到句子牆</button>
+        <button class="btn green" id="next3" style="display:none">再寫一句 ▶</button>
+        <button class="btn secondary" id="toWall3" style="display:none">去句子牆看看 📌</button>
+      </div>
+      <p class="note" id="finalNote" style="text-align:center"></p>
+    </div>
+  </section>
+
+  <!-- WALL -->
+  <section class="screen" id="wall">
+    <div class="stage-head"><span class="emo">📌</span><div><h2>句子牆</h2><div class="muted">點一下圖畫，可以放大給全班一起看。這句子用了「把」字嗎？說得清楚「誰」、「甚麼」、「怎樣了」嗎？圖畫跟句子配合嗎？</div></div></div>
+    <div class="wall-bar">
+      <span class="task grow" id="wallCount">句子：–</span>
+      <button class="pill" id="refreshBtn" aria-label="重新整理"><i data-lucide="refresh-cw"></i><span>更新</span></button>
+      <button class="pill" id="autoBtn" aria-pressed="true"><i data-lucide="timer"></i><span>自動更新</span></button>
+      <button class="pill" id="nameBtn" aria-pressed="false"><i data-lucide="user"></i><span>顯示姓名</span></button>
+      <button class="pill" id="writeMore" data-go="final"><i data-lucide="pencil"></i><span>寫句子</span></button>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div id="wallMsg"></div>
+    <div class="wall" id="wallGrid" aria-live="polite"></div>
+  </section>
+
+  <!-- BUILD DONE -->
+  <section class="screen" id="end">
+    <div class="card">
+      <div class="big-emo" style="font-size:5rem;text-align:center">🐻🎉</div>
+      <h1 style="text-align:center">房間收拾乾淨了！</h1>
+      <p style="text-align:center;font-size:1.15rem">波波說：「謝謝你！我<strong style="color:var(--ba)">把</strong>房間收拾好了！」</p>
+      <p style="text-align:center;font-size:1.3rem;font-weight:800">你答對了 <span id="endScore" style="color:var(--accent)">–</span> 題</p>
+      <p class="muted" id="endSave" style="text-align:center"></p>
+      <div class="row center">
+        <button class="btn green" data-go="write">去第二關 🐾</button>
+        <button class="btn secondary" id="againBtn">再玩第一關</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- SPOTLIGHT -->
+<div class="spot-ov" id="spotOv" role="dialog" aria-modal="true" aria-label="放大句子">
+  <div class="spot-card">
+    <div class="scene" id="spotScene"></div>
+    <div class="spot-text" id="spotText"></div>
+    <div class="spot-meta" id="spotMeta"></div>
+    <p class="spot-q">🤔 一起想想：有沒有用「把」字？「誰」、「甚麼」、「怎樣了」都齊全嗎？跟圖畫配合嗎？</p>
+    <div class="spot-tools">
+      <button class="btn secondary icon-btn" id="spotPrev" aria-label="上一句">◀</button>
+      <span class="task" id="spotPos" style="align-self:center;font-variant-numeric:tabular-nums"></span>
+      <button class="btn secondary icon-btn" id="spotNext" aria-label="下一句">▶</button>
+      <button class="btn secondary" id="spotDel" style="display:none">🗑️ 刪除</button>
+      <button class="btn" id="spotClose">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOCK -->
+<div class="lock-ov" id="lockOv" hidden role="dialog" aria-modal="true" aria-labelledby="lockTxt">
+  <div class="lock-card">
+    <div class="lock-ico" id="lockIco" aria-hidden="true">🔒</div>
+    <h2 class="lock-txt fun" id="lockTxt">未通過第一關</h2>
+    <p class="lock-sub" id="lockSub">先完成第一關的 6 題，才可以打開第二關喔！</p>
+    <div class="row center">
+      <button class="btn green" id="lockGo">去第一關 🧩</button>
+      <button class="btn secondary" id="lockOk">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- TREASURE -->
+<div class="treasure-ov" id="treasureOv" hidden role="dialog" aria-modal="true" aria-labelledby="trTitle">
+  <h2 class="tr-title" id="trTitle">🎉 恭喜你通過第二關！🎉</h2>
+  <div class="tr-wrap">
+    <div class="tr-photo"><img src="https://files.zenseai.io/composer/10938/b7e443a3-468b-4b92-b649-b6d462184dee/IMG_5339.jpg" alt="2A班去旅行的合照" decoding="async"></div>
+    <div class="chest" aria-hidden="true"><div class="glow"></div><div class="lid"></div><div class="base"><span class="lock-dot"></span></div></div>
+  </div>
+  <p class="tr-sub"><span>🎊 寶箱打開了！🪎🎊</span><span>原來是我們去旅行時的合照呢！📸 💕</span></p>
+  <button class="btn green" id="trClose">去最後一關 🎨</button>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.48.0/dist/umd/lucide.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch (e) {} }
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- Data ---------- */
+  const QUESTIONS = [
+    { id: 'q1', cards: ['波波', '把', '書本', '放回書架上'], task: '波波要收拾書本 📚', spot: 0 },
+    { id: 'q2', cards: ['小兔', '把', '玩具', '收進箱子裏'], task: '小兔來幫忙收拾玩具 🧸', spot: 1 },
+    { id: 'q3', cards: ['媽媽', '把', '衣服', '摺好了'], task: '衣服皺巴巴的 👕', spot: 2 },
+    { id: 'q4', cards: ['爸爸', '把', '垃圾', '拿去丟掉'], task: '地上有很多垃圾 🗑️', spot: 3 },
+    { id: 'q5', cards: ['我', '把', '窗戶', '關好了'], task: '窗戶沒關好 🪟', spot: 4 },
+    { id: 'q6', cards: ['波波', '把', '牀鋪', '整理得', '整整齊齊'], task: '最後整理牀鋪（挑戰題！）🛏️', spot: 5 }
+  ];
+  const ROOM = [
+    { e: '📚', n: '書本' }, { e: '🧸', n: '玩具' }, { e: '👕', n: '衣服' },
+    { e: '🗑️', n: '垃圾' }, { e: '🪟', n: '窗戶' }, { e: '🛏️', n: '牀鋪' }
+  ];
+  // Animal action pictures (one complete cartoon each). gifts = 供詞 (1–2)
+  const IMG = 'https://files.zenseai.io/creative-studio/';
+  const SCENES = [
+    { id: 'dog',       name: '小狗吃肉',       emo: '🐶', img: IMG + '145f0267-c677-41bc-9c1c-41429cae95fa/2026-11-18_7324_0_One_single_complete_cartoon_sc.png', gifts: ['肉', '吃光了'] },
+    { id: 'cat',       name: '小貓喝牛奶',     emo: '🐱', img: IMG + '44b2bc99-792a-4d4a-aaea-8d4308702f24/2026-11-18_7325_0_One_single_complete_cartoon_sc.png', gifts: ['牛奶', '喝光了'] },
+    { id: 'elephant',  name: '小象救火',       emo: '🐘', img: IMG + '1f9d6fef-173c-4b07-9b11-c64045ba7d4c/2026-11-18_7326_0_One_single_complete_cartoon_sc.png', gifts: ['救熄了'] },
+    { id: 'monkeybook',name: '小猴子畫花圖書', emo: '🐵', img: IMG + '4415d186-c006-4c9a-ba53-b3bc8e7717f9/2026-11-18_7327_0_One_single_complete_cartoon_sc.png', gifts: ['圖書', '畫花了'] },
+    { id: 'mousecup',  name: '小老鼠打破水杯', emo: '🐭', img: IMG + '1095c072-4a44-4bef-945a-1f48703f5d53/2026-11-18_7328_0_One_single_complete_cartoon_sc.png', gifts: ['水杯', '打破了'] },
+    { id: 'rabbitdig', name: '小兔挖紅蘿蔔',   emo: '🐰', img: IMG + '1e94b8c0-9420-4048-a9e0-fae2240c434d/2026-11-18_7329_0_One_single_complete_cartoon_sc.png', gifts: ['紅蘿蔔', '挖出來了'] },
+    { id: 'tiger',     name: '老虎嚇小松鼠',   emo: '🐯', img: IMG + 'ad25e4da-dbef-4563-a025-8c301f05fb76/2026-11-18_7330_0_One_single_complete_cartoon_sc.png', gifts: ['小松鼠', '嚇跑了'] },
+    { id: 'snake',     name: '小蛇砌拼圖',     emo: '🐍', img: IMG + 'cede2d91-a8f7-4750-83dc-cac275065898/2026-11-18_7331_0_One_single_complete_cartoon_sc.png', gifts: ['拼圖', '砌好了'] }
+  ];
+  const sceneById = (id) => SCENES.find((s) => s.id === id);
+  // 動物圖鑑 (names students may need to write)
+  const ANIMALS = [
+    { e: '🐶', n: '小狗' }, { e: '🐱', n: '小貓' }, { e: '🐘', n: '小象' }, { e: '🐵', n: '小猴子' },
+    { e: '🐭', n: '小老鼠' }, { e: '🐰', n: '小兔' }, { e: '🐯', n: '老虎' }, { e: '🐿️', n: '小松鼠' },
+    { e: '🐍', n: '小蛇' }
+  ];
+  (function buildGuide() {
+    const gl = $('guideList');
+    if (!gl) return;
+    ANIMALS.forEach((a) => {
+      const b = document.createElement('button');
+      b.className = 'animal';
+      b.setAttribute('aria-label', a.n + '，點一下放進句子');
+      b.innerHTML = '<span class="ae" aria-hidden="true">' + a.e + '</span><span class="an">' + a.n + '</span>';
+      b.addEventListener('click', () => insertWord(a.n));
+      gl.appendChild(b);
+    });
+  })();
+
+  /* ---------- State ---------- */
+  let stars = 0;
+  let attempt = null, attemptStarting = null, finished = false;
+  let qIdx = 0, qAnswered = false, qStart = 0, correctCount = 0;
+  let cards = [], answer = [], pool = [];
+  const tidy = new Array(ROOM.length).fill(false);
+  let bestStars = 0, canSave = false, dataOn = false, isOwner = false;
+  let sceneQueue = [], curScene = null, posted = false, posting = false;
+  let wallRecords = [], wallFilter = 'all', showNames = false, autoOn = true, wallLoading = false, wallLoadedOnce = false;
+  let spotList = [], spotIdx = 0;
+  let prog = { pass1: false, done: [], rewarded: false };
+
+  /* ---------- Cover: choose student number ---------- */
+  const ROSTER = {
+    1: '陳諾珩', 2: '常瀚', 3: '張培樂', 4: '程紫盈', 5: '朱芊羽', 6: '江安澤',
+    7: '林曦樂', 8: '林柏諾', 9: '林采蕎', 10: '李子喬', 11: '李梓睿', 12: '李奕廷',
+    13: '梁可臻', 15: '李天翔', 16: '盧思瑤', 17: '顏沁雨', 18: '丁𤋮妶', 19: '翁澤廷',
+    20: '王孝妍', 21: '黃嘉葵', 22: '余侒娜', 23: '張恩嘉', 24: '王渤皓'
+  };
+  const NOS = Object.keys(ROSTER).map(Number).sort((a, b) => a - b);
+  const nameOf = (n) => ROSTER[n] || '';
+  let studentNo = 0, pickedNo = 0;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function pickNo(n) {
+    if (n && !ROSTER[n]) n = 0;
+    pickedNo = n;
+    document.querySelectorAll('#noGrid .no-btn').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.no === n ? 'true' : 'false'));
+    $('coverGo').disabled = !n;
+    $('coverGo').textContent = n ? ('我是 ' + nameOf(n) + '，出發！ ▶') : '請先選學號';
+  }
+  (function buildCover() {
+    const g = $('noGrid');
+    NOS.forEach((i) => {
+      const b = document.createElement('button');
+      b.className = 'no-btn'; b.type = 'button'; b.dataset.no = i; b.textContent = i;
+      b.setAttribute('aria-label', i + ' 號'); b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => pickNo(i));
+      g.appendChild(b);
+    });
+    const last = parseInt(lsGet('ba2a_no'), 10);
+    if (ROSTER[last]) pickNo(last);
+  })();
+  function openCover() {
+    pickNo(studentNo || pickedNo);
+    $('cover').hidden = false;
+    document.body.classList.add('cover-open');
+  }
+  $('coverGo').addEventListener('click', () => {
+    if (!pickedNo) return;
+    studentNo = pickedNo;
+    lsSet('ba2a_no', String(studentNo));
+    $('noLabel').textContent = nameOf(studentNo) || (studentNo + '號');
+    $('cover').hidden = true;
+    document.body.classList.remove('cover-open');
+    loadProg();
+    zense.toast('歡迎你，' + nameOf(studentNo) + '！', { type: 'success' });
+  });
+  $('noBtn').addEventListener('click', openCover);
+
+  /* ---------- Session ---------- */
+  const ready = (async () => {
+    try {
+      if (window.zense && zense.ready) await zense.ready;
+      canSave = !!(window.zense && zense.viewer && zense.viewer.canSave);
+      dataOn = !!(window.zense && zense.data && zense.data.enabled);
+      isOwner = !!(window.zense && zense.viewer && zense.viewer.isOwner);
+      if (!canSave) {
+        $('saveNote').textContent = '提示：登入後才會記錄成績和把句子貼到句子牆；現在仍然可以練習。';
+      } else {
+        $('saveNote').textContent = zense.viewer.name ? ('你好，' + zense.viewer.name + '！你的成績和句子會記錄給老師。') : '';
+        try {
+          const rec = await zense.data.collection('progress').get('me');
+          if (rec && rec.data) bestStars = rec.data.bestStars || 0;
+        } catch (e) {}
+      }
+      if (isOwner) { showNames = false; }
+      updateLockUI();
+    } catch (e) {}
+  })();
+
+  async function ensureAttempt() {
+    if (attempt) return attempt;
+    if (attemptStarting) return attemptStarting;
+    attemptStarting = (async () => {
+      try {
+        await ready;
+        attempt = await zense.attempt.start();
+        finished = false;
+      } catch (e) { attempt = null; }
+      attemptStarting = null;
+      return attempt;
+    })();
+    return attemptStarting;
+  }
+
+  /* ---------- Navigation ---------- */
+  function show(id) {
+    if (id === 'write') {
+      if (!prog.pass1) { openLock('w2'); return; }
+      if (prog.done.length >= 4) { openLock('w2done'); return; }
+    }
+    if (id === 'final' && prog.done.length < 4) { openLock(prog.pass1 ? 'w3' : 'w2'); return; }
+    if (id === 'wall' && !isOwner && !((prog.w3 || 0) >= 1)) { openLock('wall'); return; }
+    document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
+    $('main').classList.toggle('wide', id === 'wall');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (id === 'build') {
+      ensureAttempt(); renderRoom();
+      if (qIdx >= QUESTIONS.length) showEnd(); else if (!cards.length) loadQuestion();
+    }
+    if (id === 'write') { if (!curScene) nextScene(); updateWriteNote(); }
+    if (id === 'final') {
+      if (!curVerb) nextVerb();
+      $('finalNote').textContent = canSave ? '' : '提示：登入後才可以把圖畫貼到句子牆。';
+    }
+    if (id === 'wall') { loadWall(); }
+  }
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
+  $('homeBtn').addEventListener('click', () => show('home'));
+  $('bigBtn').addEventListener('click', () => {
+    const on = document.documentElement.classList.toggle('big');
+    $('bigBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
+  function addStar(n = 1) {
+    stars += n;
+    $('starCount').textContent = stars;
+    $('starCount').parentElement.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 400 });
+  }
+
+  /* ---------- Room ---------- */
+  const messyTilt = [-24, 18, -32, 26, -14, 20];
+  function renderRoom(justIdx) {
+    $('room').innerHTML = ROOM.map((r, i) => {
+      const t = tidy[i];
+      return '<div class="spot ' + (t ? 'tidy' : 'messy') + '">' +
+        '<span class="it" style="transform: rotate(' + messyTilt[i] + 'deg) translateY(' + (i % 2 ? 6 : -4) + 'px)">' + r.e + '</span>' +
+        '<div class="st">' + (t ? '✔ ' + r.n + (i === 4 ? '關好了' : '放好了') : (i === 4 ? '窗戶沒關好' : r.n + '亂糟糟')) + '</div></div>';
+    }).join('');
+    if (justIdx === undefined) document.querySelectorAll('.spot.tidy .it').forEach((el) => { el.style.animation = 'none'; });
+  }
+
+  /* ---------- Stage 1: build ---------- */
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function loadQuestion() {
+    const q = QUESTIONS[qIdx];
+    cards = q.cards.map((t, i) => ({ id: 'c' + i, t }));
+    let order = shuffle(cards.map((c) => c.id));
+    if (order.join() === cards.map((c) => c.id).join()) order = order.reverse();
+    pool = order; answer = []; qAnswered = false; qStart = Date.now();
+    $('qLabel').textContent = '第 ' + (qIdx + 1) + ' / ' + QUESTIONS.length + ' 題';
+    $('qBar').style.width = (qIdx / QUESTIONS.length * 100) + '%';
+    $('buildFb').innerHTML = '';
+    $('nextQ').style.display = 'none';
+    $('checkBtn').style.display = '';
+    $('resetCards').style.display = '';
+    renderCards();
+  }
+  function cardById(id) { return cards.find((c) => c.id === id); }
+  function renderCards() {
+    const az = $('answerZone'), pz = $('poolZone');
+    az.innerHTML = answer.length ? '' : '<div class="placeholder">把詞卡拖到這裏，或點一下詞卡 👆</div>';
+    answer.forEach((id) => az.appendChild(makeCard(id, 'answer')));
+    if (answer.length) { const st = document.createElement('span'); st.className = 'stop'; st.textContent = '。'; az.appendChild(st); }
+    pz.innerHTML = pool.length ? '' : '<div class="placeholder">詞卡都用完了，按「檢查答案」吧！</div>';
+    pool.forEach((id) => pz.appendChild(makeCard(id, 'pool')));
+    $('checkBtn').disabled = qAnswered || pool.length > 0;
+  }
+  function makeCard(id, where) {
+    const c = cardById(id);
+    const b = document.createElement('button');
+    b.className = 'wcard' + (c.t === '把' ? ' isba' : '');
+    b.textContent = c.t;
+    b.dataset.id = id;
+    b.setAttribute('aria-label', c.t + (where === 'pool' ? '，點一下放進答案框' : '，點一下拿走'));
+    if (qAnswered) { b.disabled = true; return b; }
+    attachDrag(b, id);
+    b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCard(id); } });
+    return b;
+  }
+  function toggleCard(id) {
+    if (qAnswered) return;
+    if (pool.includes(id)) { pool = pool.filter((x) => x !== id); answer.push(id); }
+    else { answer = answer.filter((x) => x !== id); pool.push(id); }
+    renderCards();
+  }
+  function attachDrag(el, id) {
+    let st = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      st = { x: e.clientX, y: e.clientY, moved: false, ghost: null };
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!st) return;
+      if (!st.moved && Math.hypot(e.clientX - st.x, e.clientY - st.y) > 8) {
+        st.moved = true;
+        const g = el.cloneNode(true);
+        g.classList.add('ghost'); g.style.animation = 'none';
+        document.body.appendChild(g);
+        st.ghost = g;
+        el.classList.add('dragging');
+      }
+      if (st.moved && st.ghost) {
+        st.ghost.style.left = e.clientX + 'px';
+        st.ghost.style.top = e.clientY + 'px';
+        const over = document.elementFromPoint(e.clientX, e.clientY);
+        $('answerZone').classList.toggle('over', !!(over && over.closest('#answerZone')));
+      }
+    });
+    const end = (e, cancelled) => {
+      if (!st) return;
+      const s = st; st = null;
+      $('answerZone').classList.remove('over');
+      if (!s.moved) { if (!cancelled) toggleCard(id); return; }
+      if (s.ghost) s.ghost.remove();
+      el.classList.remove('dragging');
+      if (cancelled) { renderCards(); return; }
+      const over = document.elementFromPoint(e.clientX, e.clientY);
+      const zone = over && over.closest('.zone');
+      if (zone && zone.id === 'answerZone') {
+        const others = [...$('answerZone').querySelectorAll('.wcard')].filter((c) => c.dataset.id !== id);
+        let idx = others.length;
+        for (let i = 0; i < others.length; i++) {
+          const r = others[i].getBoundingClientRect();
+          if (e.clientY < r.top) { idx = i; break; }
+          if (e.clientY <= r.bottom && e.clientX < r.left + r.width / 2) { idx = i; break; }
+        }
+        const list = answer.filter((x) => x !== id);
+        list.splice(idx, 0, id);
+        answer = list;
+        pool = pool.filter((x) => x !== id);
+      } else if (zone && zone.id === 'poolZone') {
+        if (!pool.includes(id)) { answer = answer.filter((x) => x !== id); pool.push(id); }
+      }
+      renderCards();
+    };
+    el.addEventListener('pointerup', (e) => end(e, false));
+    el.addEventListener('pointercancel', (e) => end(e, true));
+    el.addEventListener('click', (e) => e.preventDefault());
+  }
+  $('resetCards').addEventListener('click', () => { if (qAnswered) return; pool = shuffle(cards.map((c) => c.id)); answer = []; renderCards(); });
+
+  $('checkBtn').addEventListener('click', async () => {
+    if (qAnswered || pool.length) return;
+    const q = QUESTIONS[qIdx];
+    const sentence = answer.map((id) => cardById(id).t).join('');
+    const btn = $('checkBtn');
+    btn.disabled = true; btn.textContent = '批改中…';
+    try {
+      const at = await ensureAttempt();
+      if (!at) throw new Error('no attempt');
+      const r = await at.submit(q.id, sentence, { timeMs: Date.now() - qStart });
+      qAnswered = true;
+      if (r.correct) {
+        correctCount++;
+        addStar(1);
+        $('buildFb').innerHTML = '<div class="feedback ok">🎉 答對了！「' + sentence + '。」<br>' + ROOM[q.spot].n + '收拾好了！</div>';
+      } else {
+        $('buildFb').innerHTML = '<div class="feedback bad">差一點點！記住：誰＋把＋甚麼＋怎樣了。<span class="ans">正確答案：' + (r.correctAnswer || '') + '</span></div>';
+      }
+      tidy[q.spot] = true;
+      renderRoom(q.spot);
+      renderCards();
+      btn.style.display = 'none';
+      $('resetCards').style.display = 'none';
+      $('nextQ').style.display = '';
+      $('nextQ').textContent = qIdx === QUESTIONS.length - 1 ? '完成第一關 ▶' : '下一題 ▶';
+      $('nextQ').focus();
+    } catch (e) {
+      btn.disabled = false;
+      $('buildFb').innerHTML = '<div class="feedback info">暫時未能批改，請檢查網絡後再按一次「檢查答案」。</div>';
+    }
+    btn.textContent = '檢查答案';
+  });
+  $('nextQ').addEventListener('click', () => {
+    qIdx++;
+    if (qIdx >= QUESTIONS.length) { finishBuild(); return; }
+    loadQuestion();
+  });
+
+  async function finishBuild() {
+    prog.pass1 = true; saveProg(); updateLockUI();
+    showEnd();
+    if (finished) return;
+    finished = true;
+    const myStars = stars, myCorrect = correctCount;
+    $('againBtn').disabled = true;
+    $('endSave').textContent = canSave ? '正在記錄成績…' : '登入後才會記錄成績。';
+    try {
+      if (attempt) await attempt.finish();
+      if (canSave) {
+        if (myStars > bestStars) bestStars = myStars;
+        await zense.data.collection('progress').set('me', { bestStars, lastPlayed: new Date().toISOString() });
+        $('endSave').textContent = '✔ 成績已記錄給老師。';
+      }
+    } catch (e) {
+      if (canSave) $('endSave').textContent = '成績暫時未能記錄，但你仍然可以繼續玩。';
+    }
+    $('againBtn').disabled = false;
+    $('endScore').textContent = myCorrect + ' / ' + QUESTIONS.length;
+  }
+  function showEnd() {
+    $('endScore').textContent = correctCount + ' / ' + QUESTIONS.length;
+    document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === 'end'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  $('againBtn').addEventListener('click', () => {
+    qIdx = 0; correctCount = 0; cards = []; attempt = null; finished = false;
+    tidy.fill(false);
+    show('build');
+  });
+
+  /* ---------- Stage 2: write ---------- */
+  function sceneHTML(sc) {
+    return '<img src="' + sc.img + '" alt="圖畫：' + sc.name + '" decoding="async" onerror="this.outerHTML=\'<span class=&quot;fallback&quot;>' + sc.emo + '</span>\'">';
+  }
+  // Preload pictures so switching is instant
+  SCENES.forEach((s) => { const im = new Image(); im.src = s.img; });
+  function nextScene() {
+    if (!sceneQueue.length) {
+      sceneQueue = shuffle(SCENES.map((s) => s.id));
+      if (curScene && sceneQueue[0] === curScene.id && sceneQueue.length > 1) sceneQueue.push(sceneQueue.shift());
+    }
+    curScene = sceneById(sceneQueue.shift());
+    posted = false;
+    $('scene').innerHTML = sceneHTML(curScene);
+    $('scene').setAttribute('aria-label', '圖畫：' + curScene.name);
+    const g = $('gifts');
+    g.innerHTML = '<span class="lab">供詞：</span>';
+    shuffle(curScene.gifts.slice()).forEach((w) => {
+      const b = document.createElement('span');
+      b.className = 'gift';
+      b.textContent = w;
+      b.style.display = 'inline-flex';
+      b.style.alignItems = 'center';
+      b.style.cursor = 'default';
+      b.style.userSelect = 'none';
+      b.style.webkitUserSelect = 'none';
+      g.appendChild(b);
+    });
+    $('say').value = '';
+    $('say').disabled = false;
+    $('sayCount').textContent = '0';
+    $('writeFb').innerHTML = '';
+    $('postBtn').style.display = '';
+    $('swapPic').style.display = '';
+    $('nextPic').style.display = 'none';
+    $('toWall').style.display = 'none';
+    updatePostBtn();
+  }
+  function insertWord(w) {
+    const t = $('say');
+    if (t.disabled) return;
+    const s = t.selectionStart ?? t.value.length, e = t.selectionEnd ?? t.value.length;
+    const v = (t.value.slice(0, s) + w + t.value.slice(e)).slice(0, 40);
+    t.value = v;
+    t.focus();
+    const pos = Math.min(s + w.length, v.length);
+    try { t.setSelectionRange(pos, pos); } catch (err) {}
+    onSay();
+  }
+  function onSay() {
+    $('sayCount').textContent = $('say').value.length;
+    updatePostBtn();
+  }
+  function updatePostBtn() { $('postBtn').disabled = posting || posted || !$('say').value.trim(); }
+  function updateWriteNote() {
+    $('writeNote').textContent = canSave ? '' : '提示：登入後才可以把句子交給老師。';
+  }
+  $('say').addEventListener('input', onSay);
+  $('say').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!$('postBtn').disabled) $('postBtn').click(); } });
+  document.querySelectorAll('.key[data-key]').forEach((b) => {
+    b.addEventListener('click', () => insertWord(b.dataset.key));
+  });
+  $('backKey').addEventListener('click', () => {
+    const t = $('say');
+    if (t.disabled) return;
+    let s = t.selectionStart ?? t.value.length, e = t.selectionEnd ?? t.value.length;
+    if (s === e) { if (s === 0) return; s = Array.from(t.value.slice(0, s)).slice(0, -1).join('').length; }
+    t.value = t.value.slice(0, s) + t.value.slice(e);
+    t.focus();
+    try { t.setSelectionRange(s, s); } catch (err) {}
+    onSay();
+  });
+  $('hwBtn').addEventListener('click', () => {
+    const tip = $('hwTip');
+    const open = tip.hidden;
+    tip.hidden = !open;
+    $('hwBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('hwBtn').textContent = open ? '✖ 收起手寫說明' : '✍️ 不會打字？用手寫';
+  });
+  $('swapPic').addEventListener('click', () => {
+    if ($('say').value.trim()) { zense.confirm('換圖會清除你寫的句子，確定嗎？').then((ok) => { if (ok) nextScene(); }); }
+    else nextScene();
+  });
+  $('nextPic').addEventListener('click', nextScene);
+  $('toWall').addEventListener('click', () => show('final'));
+
+  $('postBtn').addEventListener('click', async () => {
+    let s = $('say').value.replace(/\s+/g, '').trim();
+    if (!s || posting || posted) return;
+    await ready;
+    if (!canSave || !dataOn) {
+      $('writeFb').innerHTML = '';
+      const d = document.createElement('div');
+      d.className = 'feedback info';
+      d.textContent = '你寫的句子：' + s + '（登入後才可以把句子交給老師）';
+      $('writeFb').appendChild(d);
+      markDone(curScene.id);
+      return;
+    }
+    posting = true; updatePostBtn();
+    $('postBtn').textContent = '貼上中…';
+    try {
+      await zense.data.collection('wall').add({ sceneId: curScene.id, sentence: s, studentNo: studentNo || 0 });
+      posted = true;
+      addStar(1);
+      $('say').disabled = true;
+      $('writeFb').innerHTML = '';
+      const d = document.createElement('div');
+      d.className = 'feedback ok';
+      d.textContent = '✅ 完成了！你的句子已交給老師。';
+      $('writeFb').appendChild(d);
+      $('postBtn').style.display = 'none';
+      $('swapPic').style.display = 'none';
+      $('nextPic').style.display = '';
+      $('nextPic').focus();
+      markDone(curScene.id);
+    } catch (e) {
+      $('writeFb').innerHTML = '<div class="feedback info">暫時未能交出，請檢查網絡後再試一次。</div>';
+    }
+    posting = false;
+    $('postBtn').textContent = '✅ 完成這題';
+    updatePostBtn();
+  });
+
+  /* ---------- Final stage: sentence → cartoon picture ---------- */
+  const VERBS = [
+    { v: '吃光了',   core: '吃光',   fx: 'gone',  bg: 'kitchen' },
+    { v: '打破了',   core: '打破',   fx: 'crash', bg: 'kitchen' },
+    { v: '洗乾淨了', core: '洗乾淨', fx: 'clean', bg: 'bathroom' },
+    { v: '推倒了',   core: '推倒',   fx: 'fall',  bg: 'park' },
+    { v: '搬走了',   core: '搬走',   fx: 'move',  bg: 'bedroom' },
+    { v: '吹熄了',   core: '吹熄',   fx: 'blow',  bg: 'party' },
+    { v: '撕破了',   core: '撕破',   fx: 'tear',  bg: 'classroom' },
+    { v: '找到了',   core: '找到',   fx: 'found', bg: 'forest' }
+  ];
+  const VERB_BY = {};
+  VERBS.forEach((v) => { VERB_BY[v.v] = v; });
+  // background decorations: [emoji, left %, top %, size cqw]
+  const BGS = {
+    kitchen:   [['🪟', 6, 6, 15], ['🍳', 80, 8, 9], ['🫖', 62, 6, 8]],
+    bedroom:   [['🖼️', 8, 8, 12], ['🪟', 76, 6, 13], ['🧸', 46, 10, 8]],
+    park:      [['☀️', 80, 6, 13], ['🌳', 3, 16, 20], ['☁️', 42, 8, 10]],
+    forest:    [['🌲', 2, 12, 20], ['🌲', 84, 10, 17], ['🌲', 46, 4, 12]],
+    classroom: [['🖍️', 8, 10, 9], ['🕒', 44, 6, 9], ['📚', 80, 12, 10]],
+    beach:     [['⛱️', 4, 14, 16], ['🌊', 40, 30, 14], ['☀️', 80, 6, 13]],
+    bathroom:  [['🧼', 10, 10, 9], ['🪥', 30, 10, 8], ['🛁', 74, 14, 16]],
+    party:     [['🎈', 6, 6, 14], ['🎊', 44, 4, 10], ['🎉', 80, 8, 12]],
+    night:     [['⭐', 12, 8, 7], ['✨', 30, 4, 6], ['⭐', 46, 14, 6], ['🌙', 80, 6, 13]]
+  };
+  const WHO_EMO = {
+    波波: '🐻', 小熊: '🐻', 熊: '🐻', 媽媽: '👩', 爸爸: '👨', 我: '🧒', 哥哥: '👦', 姐姐: '👧', 弟弟: '👦', 妹妹: '👧',
+    老師: '🧑‍🏫', 公公: '👴', 婆婆: '👵', 爺爺: '👴', 嫲嫲: '👵', 小鳥: '🐦', 小豬: '🐷', 豬: '🐷', 熊貓: '🐼', 獅子: '🦁',
+    小雞: '🐥', 青蛙: '🐸', 小馬: '🐴', 小牛: '🐮', 狐狸: '🦊', 企鵝: '🐧', 小鴨: '🦆', 長頸鹿: '🦒', 猴子: '🐵',
+    狗: '🐶', 貓: '🐱', 兔: '🐰', 象: '🐘', 鼠: '🐭', 虎: '🐯', 蛇: '🐍', 松鼠: '🐿️'
+  };
+  ANIMALS.forEach((a) => { WHO_EMO[a.n] = a.e; });
+  const WHAT_EMO = {
+    蛋糕: '🎂', 蘋果: '🍎', 香蕉: '🍌', 餅乾: '🍪', 曲奇: '🍪', 麵包: '🍞', 骨頭: '🦴', 肉: '🍖', 魚: '🐟', 牛奶: '🥛',
+    水杯: '🥛', 杯: '🥛', 碗: '🥣', 碟: '🍽️', 盤: '🍽️', 花瓶: '🏺', 窗: '🪟', 衣服: '👕', 裙: '👗', 襪: '🧦', 鞋: '👟',
+    圖書: '📕', 書: '📕', 故事書: '📖', 紙: '📄', 信: '✉️', 畫: '🖼️', 積木: '🧱', 玩具: '🧸', 公仔: '🧸', 椅: '🪑',
+    桌: '🪑', 箱: '📦', 蠟燭: '🕯️', 燭: '🕯️', 火: '🔥', 氣球: '🎈', 足球: '⚽', 皮球: '⚽', 球: '⚽', 車: '🚗',
+    鑰匙: '🔑', 帽: '🧢', 雪人: '⛄', 樹: '🌳', 花: '🌸', 紅蘿蔔: '🥕', 胡蘿蔔: '🥕', 蘿蔔: '🥕', 西瓜: '🍉',
+    雪糕: '🍦', 糖果: '🍬', 糖: '🍬', 蛋: '🥚', 手錶: '⌚', 鉛筆: '✏️', 筆: '✏️', 雨傘: '☂️', 傘: '☂️', 拼圖: '🧩',
+    薄餅: '🍕', 漢堡: '🍔', 飯: '🍚', 麵: '🍜', 草莓: '🍓', 橙: '🍊', 葡萄: '🍇', 果汁: '🧃', 盒: '📦', 袋: '👜',
+    書包: '🎒', 枕頭: '🛏️', 被: '🛏️', 燈: '💡', 鼓: '🥁', 錢: '🪙', 寶物: '💎', 寶箱: '💰'
+  };
+  function lookEmo(text, dict) {
+    let best = '', bl = 0;
+    Object.keys(dict).forEach((k) => { if (k.length > bl && text.includes(k)) { best = dict[k]; bl = k.length; } });
+    return best;
+  }
+  function esc3(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  let EMO_RE = null;
+  try { EMO_RE = new RegExp('\\p{Extended_Pictographic}', 'u'); } catch (e) { EMO_RE = null; }
+  function oneEmoji(x) {
+    if (typeof x !== 'string') return '';
+    x = x.trim();
+    if (!x || (EMO_RE && !EMO_RE.test(x))) return '';
+    try {
+      if (window.Intl && Intl.Segmenter) {
+        const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+        for (const p of seg.segment(x)) { if (!EMO_RE || EMO_RE.test(p.segment)) return p.segment; }
+      }
+    } catch (e) {}
+    return Array.from(x).slice(0, 2).join('');
+  }
+  const FX_FRONT = {
+    gone: '<span class="fxi plate">🍽️</span><span class="fxi yum">😋</span>',
+    crash: '<span class="fxi boom">💥</span><span class="fxi sh s1">🔹</span><span class="fxi sh s2">🔸</span><span class="fxi sh s3">🔹</span>',
+    clean: '<span class="fxi bub b1">🫧</span><span class="fxi bub b2">🫧</span><span class="fxi bub b3">🫧</span><span class="fxi spark">✨</span>',
+    fall: '<span class="fxi dizzy">💫</span>',
+    move: '<span class="fxi dust">💨</span>',
+    blow: '<span class="fxi wind">💨</span><span class="fxi flame">🔥</span><span class="fxi smoke">☁️</span>',
+    tear: '<span class="fxi rip">💢</span>',
+    found: '<span class="fxi bang">❗</span><span class="fxi spark">✨</span>'
+  };
+  function artHTML(d, still) {
+    d = d || {};
+    const v = VERB_BY[d.verb] || VERBS[0];
+    const fx = v.fx;
+    const bg = BGS[d.bg] ? d.bg : v.bg;
+    const who = oneEmoji(d.whoEmoji) || '🙂';
+    const what = oneEmoji(d.whatEmoji) || '📦';
+    const extra = oneEmoji(d.extra);
+    const deco = BGS[bg].map((x) => '<span class="deco" style="left:' + x[1] + '%;top:' + x[2] + '%;font-size:' + x[3] + 'cqw">' + x[0] + '</span>').join('');
+    const obj = fx === 'tear'
+      ? '<span class="obj half l">' + esc3(what) + '</span><span class="obj half r">' + esc3(what) + '</span>'
+      : '<span class="obj">' + esc3(what) + '</span>';
+    return '<div class="art bg-' + bg + ' fx-' + fx + (still ? ' still' : '') + '" role="img" aria-label="' + esc3('圖畫：' + (d.sentence || '')) + '">' +
+      deco + '<div class="ground"></div>' +
+      (fx === 'found' ? '<span class="fxi glow"></span>' : '') +
+      (extra ? '<span class="extra">' + esc3(extra) + '</span>' : '') +
+      '<span class="who">' + esc3(who) + '</span><span class="what">' + obj + '</span>' +
+      (FX_FRONT[fx] || '') + '</div>';
+  }
+
+  let verbQueue = [], curVerb = null, art3 = null, artFor = '', artTries = 0;
+  let making = false, posted3 = false, posting3 = false, checked3 = null;
+  const IMG_MAX = 56000, IMG_PART = 19000;
+  const IMG_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+  let artAI = null;
+  try { if (window.zense && zense.ai && zense.ai.module) artAI = zense.ai.module('把字句變圖畫'); } catch (e) { artAI = null; }
+  const ART_SYS = '你是小學二年級「把」字句的圖畫助手。學生會給你一句把字句，以及句中的「誰」和「甚麼」。' +
+    '請為圖畫選角色和物件的 emoji，並選一個最配合句子的地點。只輸出一個 JSON 物件，格式：' +
+    '{"whoEmoji":"做動作的角色，一個 emoji","whatEmoji":"被處置的東西本身，一個 emoji",' +
+    '"bg":"kitchen|bedroom|park|forest|classroom|beach|bathroom|party|night 其中一個","extra":"令圖畫更生動的一個道具 emoji，可留空字串"}。' +
+    '每個 emoji 欄只放一個 emoji，不要文字。extra 不可與角色或物件相同。';
+
+  (function buildGuide3() {
+    const g = $('guide3');
+    if (!g) return;
+    const lab = document.createElement('span');
+    lab.className = 'lab';
+    lab.textContent = '誰：';
+    g.appendChild(lab);
+    [{ e: '🐻', n: '波波' }].concat(ANIMALS).forEach((a) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip3';
+      b.innerHTML = '<span aria-hidden="true">' + a.e + '</span>' + a.n;
+      b.setAttribute('aria-label', a.n + '，點一下放進句子');
+      b.addEventListener('click', () => insert3(a.n));
+      g.appendChild(b);
+    });
+  })();
+
+  function pickVerb() {
+    if (!verbQueue.length) verbQueue = shuffle(VERBS.map((v) => v.v));
+    let n = verbQueue.shift();
+    if (curVerb && n === curVerb.v) {
+      if (!verbQueue.length) verbQueue = shuffle(VERBS.map((v) => v.v).filter((x) => x !== n));
+      verbQueue.push(n);
+      n = verbQueue.shift();
+    }
+    return VERB_BY[n];
+  }
+  function setVerb(v) {
+    curVerb = v;
+    $('verbCard').textContent = v.v;
+    $('verbInline').textContent = v.v;
+    const c = $('verbCard');
+    c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+    resetArt();
+  }
+  function nextVerb() {
+    posted3 = false;
+    $('say3').value = '';
+    $('say3').disabled = false;
+    $('sayCount3').textContent = '0';
+    $('finalFb').innerHTML = '';
+    $('verbSwap').style.display = '';
+    $('next3').style.display = 'none';
+    $('toWall3').style.display = 'none';
+    setVerb(pickVerb());
+  }
+  function resetArt() {
+    art3 = null; artFor = ''; artTries = 0; checked3 = null;
+    $('artWrap').hidden = true;
+    $('artBox').innerHTML = '';
+    $('gemBox').hidden = true;
+    $('copyPrompt').textContent = '📋 複製畫圖指示';
+    $('makeArt').style.display = '';
+    $('makeArt').textContent = '✅ 檢查句子';
+    $('reArt').style.display = 'none';
+    $('reImg').style.display = 'none';
+    $('post3').style.display = 'none';
+    updateMake();
+  }
+  function updateMake() { $('makeArt').disabled = making || posted3 || !$('say3').value.trim(); }
+  const clean3 = (s) => s.replace(/\s+/g, '').trim();
+  const strip3 = (s) => s.replace(/[，。！？、；：,.!?;:「」\s]/g, '');
+  function onSay3() {
+    $('sayCount3').textContent = $('say3').value.length;
+    if (making) return;
+    if ((art3 || checked3) && clean3($('say3').value) !== artFor) resetArt();
+    else updateMake();
+    if (!art3 && !checked3) $('finalFb').innerHTML = '';
+  }
+  function insert3(w) {
+    const t = $('say3');
+    if (t.disabled) return;
+    const s = t.selectionStart ?? t.value.length, e = t.selectionEnd ?? t.value.length;
+    const v = (t.value.slice(0, s) + w + t.value.slice(e)).slice(0, 40);
+    t.value = v;
+    t.focus();
+    const pos = Math.min(s + w.length, v.length);
+    try { t.setSelectionRange(pos, pos); } catch (err) {}
+    onSay3();
+  }
+  function fb3(cls, msg) {
+    $('finalFb').innerHTML = '';
+    const d = document.createElement('div');
+    d.className = 'feedback ' + cls;
+    d.textContent = msg;
+    $('finalFb').appendChild(d);
+  }
+  function analyse3(s) {
+    const v = curVerb;
+    const bi = s.indexOf('把');
+    if (bi < 0) return { ok: false, msg: '🤔 句子裏要有「把」字喔！' };
+    const who = strip3(s.slice(0, bi));
+    if (!who) return { ok: false, msg: '🤔 「把」字前面要寫出「誰」喔！' };
+    const vi = s.indexOf(v.core, bi + 1);
+    if (vi < 0) {
+      if (s.includes(v.core)) return { ok: false, msg: '🤔 動作詞「' + v.v + '」要放在「把」字和「甚麼」的後面喔！' };
+      return { ok: false, msg: '🤔 記得用上動作詞「' + v.v + '」喔！' };
+    }
+    const what = strip3(s.slice(bi + 1, vi));
+    if (!what) return { ok: false, msg: '🤔 「把」字後面要寫出「甚麼」喔！' };
+    return { ok: true, who, what };
+  }
+  async function askArtAI(s, who, what, temp) {
+    if (!artAI) throw new Error('no ai');
+    const res = await artAI.chat({
+      messages: [
+        { role: 'system', content: ART_SYS },
+        { role: 'user', content: '句子：' + s + '\n誰：' + who + '\n甚麼：' + what + '\n動作：' + curVerb.v }
+      ],
+      max_tokens: 200,
+      temperature: temp,
+      json: true
+    });
+    const content = res && res.content;
+    let o = null;
+    try { o = JSON.parse(content); } catch (e) {
+      const m = String(content || '').match(/\{[\s\S]*\}/);
+      if (m) { try { o = JSON.parse(m[0]); } catch (e2) { o = null; } }
+    }
+    return o || {};
+  }
+  /* ---------- Gemini 圖片 ---------- */
+  function imgOf(d) {
+    if (!d) return '';
+    const s = d.img || ((d.img1 || '') + (d.img2 || '') + (d.img3 || ''));
+    return IMG_OK.test(s) ? s : '';
+  }
+  function pictureHTML(d, still) {
+    const src = imgOf(d);
+    if (src) return '<img class="art-img" src="' + src + '" alt="' + esc3('圖畫：' + ((d && d.sentence) || '')) + '" decoding="async">';
+    return artHTML(d, still);
+  }
+  function gemPromptFor(s) {
+    return '請用可愛、色彩鮮艷的兒童卡通繪本風格，畫一幅橫向的圖畫，內容是：「' + s + '」。請清楚畫出句子裏的角色、東西和動作，適合小學二年級學生觀看，圖中不要有任何文字。';
+  }
+  function checkSentence() {
+    if (making || posted3) return;
+    const s = clean3($('say3').value);
+    if (!s) return;
+    const a = analyse3(s);
+    if (!a.ok) { fb3('info', a.msg); return; }
+    checked3 = a; artFor = s;
+    $('gemPrompt').value = gemPromptFor(s);
+    $('copyPrompt').textContent = '📋 複製畫圖指示';
+    $('gemBox').hidden = false;
+    $('makeArt').style.display = 'none';
+    fb3('ok', '👍 句子結構正確！現在請 Gemini 幫你把句子畫成圖畫吧！');
+    try { $('gemBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  }
+  async function copyGemPrompt() {
+    const t = $('gemPrompt');
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(t.value); ok = true; }
+    } catch (e) { ok = false; }
+    if (!ok) {
+      try { t.focus(); t.select(); t.setSelectionRange(0, t.value.length); ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    }
+    if (ok) {
+      $('copyPrompt').textContent = '✅ 已複製';
+      zense.toast('已複製！現在打開 Gemini，貼上並傳送。', { type: 'success' });
+    } else {
+      try { t.focus(); t.select(); } catch (e) {}
+      zense.toast('請長按灰框內的文字，選「全選」再選「拷貝」。', { type: 'info' });
+    }
+  }
+  function shrinkImage(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onerror = () => reject(new Error('read'));
+      fr.onload = () => {
+        const im = new Image();
+        im.onerror = () => reject(new Error('decode'));
+        im.onload = () => {
+          try {
+            const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+            const tries = [[640, 0.7], [560, 0.62], [480, 0.55], [400, 0.5], [320, 0.45]];
+            for (const [max, q] of tries) {
+              const sc = Math.min(1, max / Math.max(w, h));
+              const cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+              const c = document.createElement('canvas');
+              c.width = cw; c.height = ch;
+              const x = c.getContext('2d');
+              x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch);
+              x.drawImage(im, 0, 0, cw, ch);
+              const d = c.toDataURL('image/jpeg', q);
+              if (d.length <= IMG_MAX) { resolve(d); return; }
+            }
+            reject(new Error('big'));
+          } catch (e) { reject(e); }
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  async function onPickImg(e) {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f || posted3 || making) return;
+    if (!checked3) { fb3('info', '請先寫好句子，再按「✅ 檢查句子」。'); return; }
+    if (f.type && !/^image\//.test(f.type)) { fb3('info', '請選一張圖片喔！'); return; }
+    const s = artFor, a = checked3, before = art3;
+    $('artWrap').hidden = false;
+    $('artBox').innerHTML = '<div class="art-loading"><span class="brush" aria-hidden="true">🖼️</span>正在放入圖片…</div>';
+    $('artCap').textContent = s;
+    try {
+      const src = await shrinkImage(f);
+      art3 = {
+        verb: curVerb.v, sentence: s, who: a.who, what: a.what,
+        whoEmoji: lookEmo(a.who, WHO_EMO) || '🙂', whatEmoji: lookEmo(a.what, WHAT_EMO) || '📦',
+        bg: curVerb.bg, extra: '', img: src
+      };
+      $('artBox').innerHTML = pictureHTML(art3, false);
+      $('reArt').style.display = 'none';
+      $('reImg').style.display = '';
+      $('post3').style.display = '';
+      fb3('ok', '🖼️ 圖片放好了！圖畫跟你的句子配合嗎？喜歡的話，就貼到句子牆吧！');
+    } catch (err) {
+      art3 = before;
+      if (art3) $('artBox').innerHTML = pictureHTML(art3, false);
+      else { $('artBox').innerHTML = ''; $('artWrap').hidden = true; }
+      fb3('info', '這張圖片放不進來，請試試另一張。');
+    }
+  }
+
+  async function makeArt(again) {
+    if (making || posted3) return;
+    const s = clean3($('say3').value);
+    if (!s) return;
+    const a = analyse3(s);
+    if (!a.ok) { fb3('info', a.msg); return; }
+    making = true; updateMake();
+    $('makeArt').textContent = '🎨 正在畫…';
+    $('reArt').disabled = true;
+    $('post3').style.display = 'none';
+    $('finalFb').innerHTML = '';
+    $('artWrap').hidden = false;
+    $('artBox').innerHTML = '<div class="art-loading"><span class="brush" aria-hidden="true">🖌️</span>小畫家正在畫你的句子…</div>';
+    $('artCap').textContent = s;
+    const v = curVerb;
+    const locWho = lookEmo(a.who, WHO_EMO), locWhat = lookEmo(a.what, WHAT_EMO);
+    const d = { verb: v.v, sentence: s, who: a.who, what: a.what, whoEmoji: locWho, whatEmoji: locWhat, bg: v.bg, extra: '' };
+    let simple = false;
+    try {
+      await ready;
+      const o = await askArtAI(s, a.who, a.what, again ? 0.9 : 0.3);
+      d.whoEmoji = locWho || oneEmoji(o.whoEmoji);
+      d.whatEmoji = locWhat || oneEmoji(o.whatEmoji);
+      if (BGS[o.bg]) d.bg = o.bg;
+      d.extra = oneEmoji(o.extra) || '';
+    } catch (e) { simple = true; }
+    d.whoEmoji = d.whoEmoji || '🙂';
+    d.whatEmoji = d.whatEmoji || '📦';
+    if (d.extra === d.whoEmoji || d.extra === d.whatEmoji) d.extra = '';
+    art3 = d; artFor = s; artTries++;
+    $('artBox').innerHTML = artHTML(d, false);
+    making = false;
+    $('makeArt').style.display = 'none';
+    $('reArt').disabled = false;
+    $('reArt').style.display = artTries < 3 ? '' : 'none';
+    $('post3').style.display = '';
+    if (simple) fb3('info', '🎨 圖畫變好了！（今次用了簡單版的畫法）喜歡的話，就貼到句子牆吧！');
+    else fb3('ok', '🎨 圖畫變好了！喜歡的話，就貼到句子牆吧！');
+    updateMake();
+  }
+  function done3() {
+    posted3 = true;
+    $('say3').disabled = true;
+    $('post3').style.display = 'none';
+    $('reArt').style.display = 'none';
+    $('reImg').style.display = 'none';
+    $('gemBox').hidden = true;
+    $('verbSwap').style.display = 'none';
+    $('next3').style.display = '';
+    $('toWall3').style.display = '';
+    prog.w3 = (prog.w3 || 0) + 1;
+    saveProg(); updateLockUI(); updateMake();
+  }
+  $('makeArt').addEventListener('click', () => checkSentence());
+  $('copyPrompt').addEventListener('click', copyGemPrompt);
+  $('gemLink').addEventListener('click', () => {
+    zense.toast('如果 Gemini 沒有打開，請在 Safari 輸入 gemini.google.com', { type: 'info' });
+  });
+  $('copyGemUrl').addEventListener('click', async () => {
+    const url = 'https://gemini.google.com/app';
+    let ok = false;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(url); ok = true; } } catch (e) { ok = false; }
+    if (!ok) {
+      try {
+        const t = document.createElement('textarea');
+        t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select(); t.setSelectionRange(0, url.length);
+        ok = document.execCommand('copy'); t.remove();
+      } catch (e) { ok = false; }
+    }
+    zense.toast(ok ? '已複製網址！在 Safari 網址列貼上就可以打開 Gemini。' : '請在 Safari 輸入 gemini.google.com', { type: ok ? 'success' : 'info' });
+  });
+  $('imgFile').addEventListener('change', onPickImg);
+  $('post3').addEventListener('click', async () => {
+    if (!art3 || posting3 || posted3) return;
+    await ready;
+    const d = art3;
+    const rec = {
+      verb: d.verb, sentence: d.sentence, studentNo: studentNo || 0,
+      who: d.who || '', whoEmoji: d.whoEmoji || '', what: d.what || '', whatEmoji: d.whatEmoji || '',
+      bg: d.bg || '', extra: d.extra || ''
+    };
+    const src = imgOf(d);
+    if (src) {
+      rec.img1 = src.slice(0, IMG_PART);
+      rec.img2 = src.slice(IMG_PART, IMG_PART * 2);
+      rec.img3 = src.slice(IMG_PART * 2);
+    }
+    if (!canSave || !dataOn) { fb3('info', '🎨 圖畫完成了！（登入後才可以貼到句子牆）'); done3(); return; }
+    posting3 = true;
+    $('post3').disabled = true; $('post3').textContent = '貼上中…';
+    try {
+      await zense.data.collection('wall3').add(rec);
+      addStar(1);
+      fb3('ok', '📌 已貼到句子牆！老師會和大家一起看看。');
+      done3();
+      $('next3').focus();
+    } catch (e) {
+      fb3('info', '暫時未能貼上，請檢查網絡後再試一次。');
+    }
+    posting3 = false;
+    $('post3').disabled = false; $('post3').textContent = '📌 貼到句子牆';
+  });
+  $('next3').addEventListener('click', nextVerb);
+  $('toWall3').addEventListener('click', () => show('wall'));
+  $('verbSwap').addEventListener('click', () => setVerb(pickVerb()));
+  $('say3').addEventListener('input', onSay3);
+  $('say3').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if ($('makeArt').style.display !== 'none' && !$('makeArt').disabled) $('makeArt').click();
+    }
+  });
+  document.querySelectorAll('.key[data-key3]').forEach((b) => b.addEventListener('click', () => insert3(b.dataset.key3)));
+  $('backKey3').addEventListener('click', () => {
+    const t = $('say3');
+    if (t.disabled) return;
+    let s = t.selectionStart ?? t.value.length, e = t.selectionEnd ?? t.value.length;
+    if (s === e) { if (s === 0) return; s = Array.from(t.value.slice(0, s)).slice(0, -1).join('').length; }
+    t.value = t.value.slice(0, s) + t.value.slice(e);
+    t.focus();
+    try { t.setSelectionRange(s, s); } catch (err) {}
+    onSay3();
+  });
+  $('hwBtn3').addEventListener('click', () => {
+    const tip = $('hwTip3');
+    const open = tip.hidden;
+    tip.hidden = !open;
+    $('hwBtn3').setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('hwBtn3').textContent = open ? '✖ 收起手寫說明' : '✍️ 不會打字？用手寫';
+  });
+
+  /* ---------- Wall ---------- */
+  async function loadWall(silent) {
+    if (wallLoading) return;
+    await ready;
+    if (!dataOn) {
+      $('wallMsg').innerHTML = '<div class="empty">句子牆需要在 Zense AI 內開啟並登入才可以使用。</div>';
+      $('wallGrid').innerHTML = ''; $('filters').innerHTML = ''; $('wallCount').textContent = '句子：–';
+      return;
+    }
+    wallLoading = true;
+    if (!wallLoadedOnce && !silent) $('wallMsg').innerHTML = '<div class="empty"><div class="spinner"></div>載入句子中…</div>';
+    try {
+      const col = zense.data.collection('wall3');
+      let all = [], cursor = null;
+      for (let i = 0; i < 5; i++) {
+        const opts = { orderBy: 'createdAt', direction: 'desc', limit: 100 };
+        if (cursor) opts.cursor = cursor;
+        const res = await col.list(opts);
+        all = all.concat(res.records || []);
+        if (!res.nextCursor) break;
+        cursor = res.nextCursor;
+      }
+      wallRecords = all;
+      wallLoadedOnce = true;
+      $('wallMsg').innerHTML = '';
+      renderWall();
+    } catch (e) {
+      if (!silent) $('wallMsg').innerHTML = '<div class="empty">暫時未能載入句子牆，請按「更新」再試一次。</div>';
+    }
+    wallLoading = false;
+  }
+  function filteredRecords() {
+    return wallFilter === 'all' ? wallRecords : wallRecords.filter((r) => r.data && r.data.verb === wallFilter);
+  }
+  function renderFilters() {
+    const counts = {};
+    wallRecords.forEach((r) => { const k = r.data && r.data.verb; counts[k] = (counts[k] || 0) + 1; });
+    const f = $('filters');
+    f.innerHTML = '';
+    const mk = (id, label, n) => {
+      const b = document.createElement('button');
+      b.className = 'fchip';
+      b.setAttribute('aria-pressed', wallFilter === id ? 'true' : 'false');
+      b.innerHTML = label + ' <span class="n">' + n + '</span>';
+      b.addEventListener('click', () => { wallFilter = id; renderWall(); });
+      f.appendChild(b);
+    };
+    mk('all', '全部', wallRecords.length);
+    VERBS.forEach((v) => { if (counts[v.v]) mk(v.v, '🎲 ' + v.v, counts[v.v]); });
+    if (wallFilter !== 'all' && !counts[wallFilter]) { wallFilter = 'all'; }
+  }
+  function renderWall() {
+    renderFilters();
+    const list = filteredRecords();
+    $('wallCount').textContent = '句子：' + list.length + (wallFilter === 'all' ? '' : '（共 ' + wallRecords.length + '）');
+    const g = $('wallGrid');
+    g.innerHTML = '';
+    if (!list.length) {
+      g.innerHTML = '<div class="empty" style="column-span:all">還沒有句子。到「最後一關」寫第一句吧！🎨</div>';
+      return;
+    }
+    list.forEach((r, i) => {
+      const b = document.createElement('button');
+      b.className = 'post' + (r.author && r.author.isMe ? ' mine' : '');
+      const mini = document.createElement('div');
+      mini.className = 'mini';
+      mini.innerHTML = pictureHTML(r.data, true);
+      const txt = document.createElement('div');
+      txt.className = 'txt';
+      txt.textContent = r.data.sentence || '';
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const who = document.createElement('span');
+      const sn = r.data.studentNo;
+      const noTxt = sn ? (sn + '號' + (nameOf(sn) ? ' ' + nameOf(sn) : '')) : '';
+      who.textContent = (r.author && r.author.isMe)
+        ? ('我' + (sn && nameOf(sn) ? '（' + nameOf(sn) + '）' : ''))
+        : (showNames ? (noTxt || (r.author && r.author.name) || '同學') : '同學');
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = r.data.verb ? '🎲 ' + r.data.verb : '';
+      meta.appendChild(who); meta.appendChild(tag);
+      b.appendChild(mini); b.appendChild(txt); b.appendChild(meta);
+      b.setAttribute('aria-label', '句子：' + (r.data.sentence || '') + '，點一下放大');
+      b.addEventListener('click', () => openSpot(list, i));
+      g.appendChild(b);
+    });
+  }
+  $('refreshBtn').addEventListener('click', () => loadWall());
+  $('autoBtn').addEventListener('click', () => {
+    autoOn = !autoOn;
+    $('autoBtn').setAttribute('aria-pressed', autoOn ? 'true' : 'false');
+  });
+  $('nameBtn').addEventListener('click', () => {
+    showNames = !showNames;
+    $('nameBtn').setAttribute('aria-pressed', showNames ? 'true' : 'false');
+    renderWall();
+    if ($('spotOv').classList.contains('open')) renderSpot();
+  });
+  setInterval(() => {
+    if (!autoOn || document.hidden) return;
+    if (!$('wall').classList.contains('active')) return;
+    if ($('spotOv').classList.contains('open')) return;
+    loadWall(true);
+  }, 10000);
+
+  /* ---------- Spotlight ---------- */
+  function openSpot(list, i) {
+    spotList = list.slice(); spotIdx = i;
+    $('spotOv').classList.add('open');
+    renderSpot();
+    $('spotClose').focus();
+  }
+  function closeSpot() { $('spotOv').classList.remove('open'); }
+  function renderSpot() {
+    const r = spotList[spotIdx];
+    if (!r) { closeSpot(); return; }
+    $('spotScene').innerHTML = pictureHTML(r.data, false);
+    $('spotText').textContent = r.data.sentence || '';
+    const sn2 = r.data.studentNo;
+    const nm = (r.author && r.author.isMe) ? '我' : (showNames ? ((sn2 ? sn2 + '號 ' + nameOf(sn2) : '') || (r.author && r.author.name) || '同學') : '同學');
+    $('spotMeta').textContent = nm + (r.data.verb ? '　·　🎲 ' + r.data.verb : '');
+    $('spotPos').textContent = (spotIdx + 1) + ' / ' + spotList.length;
+    $('spotPrev').disabled = spotIdx === 0;
+    $('spotNext').disabled = spotIdx >= spotList.length - 1;
+    $('spotDel').style.display = (isOwner || (r.author && r.author.isMe)) ? '' : 'none';
+  }
+  $('spotPrev').addEventListener('click', () => { if (spotIdx > 0) { spotIdx--; renderSpot(); } });
+  $('spotNext').addEventListener('click', () => { if (spotIdx < spotList.length - 1) { spotIdx++; renderSpot(); } });
+  $('spotClose').addEventListener('click', closeSpot);
+  $('spotOv').addEventListener('click', (e) => { if (e.target === $('spotOv')) closeSpot(); });
+  document.addEventListener('keydown', (e) => {
+    if (!$('spotOv').classList.contains('open')) return;
+    if (e.key === 'Escape') closeSpot();
+    if (e.key === 'ArrowLeft') $('spotPrev').click();
+    if (e.key === 'ArrowRight') $('spotNext').click();
+  });
+  $('spotDel').addEventListener('click', async () => {
+    const r = spotList[spotIdx];
+    if (!r) return;
+    const ok = await zense.confirm('確定刪除這句子嗎？');
+    if (!ok) return;
+    try {
+      await zense.data.collection('wall3').remove(r.id);
+      wallRecords = wallRecords.filter((x) => x.id !== r.id);
+      spotList.splice(spotIdx, 1);
+      if (spotIdx >= spotList.length) spotIdx = spotList.length - 1;
+      renderWall();
+      if (spotList.length) renderSpot(); else closeSpot();
+      zense.toast('已刪除', { type: 'success' });
+    } catch (e) {
+      zense.toast('未能刪除，請再試一次', { type: 'error' });
+    }
+  });
+
+  /* ---------- Progress, lock & treasure ---------- */
+  function progKey() { return 'ba2a_prog_' + (studentNo || 0); }
+  function loadProg() {
+    let p = null;
+    try { p = JSON.parse(lsGet(progKey()) || 'null'); } catch (e) { p = null; }
+    prog = Object.assign({ pass1: false, done: [], rewarded: false, w3: 0 }, p || {});
+    if (!Array.isArray(prog.done)) prog.done = [];
+    updateLockUI();
+  }
+  function saveProg() { lsSet(progKey(), JSON.stringify(prog)); }
+  function updateLockUI() {
+    const b2 = $('stage2Btn');
+    if (b2) { b2.classList.toggle('locked', !prog.pass1); b2.classList.toggle('passed', prog.done.length >= 4); }
+    const b1 = document.querySelector('.stage-btn[data-go="build"]');
+    if (b1) b1.classList.toggle('passed', !!prog.pass1);
+    const b3 = $('stage3Btn');
+    if (b3) { b3.classList.toggle('locked', prog.done.length < 4); b3.classList.toggle('passed', (prog.w3 || 0) >= 1); }
+    const bw = $('wallBtn');
+    if (bw) bw.classList.toggle('locked', !isOwner && !((prog.w3 || 0) >= 1));
+    const n = Math.min(prog.done.length, 4);
+    $('w2Prog').textContent = prog.done.length >= 4 ? '🏆 已通過第二關！' : ('已完成 ' + n + ' / 4 題');
+  }
+  function markDone(id) {
+    if (!prog.done.includes(id)) prog.done.push(id);
+    saveProg(); updateLockUI();
+    if (prog.done.length >= 4) {
+      // 第二關完成：不再寫下一題，邀請進入句子牆
+      $('nextPic').style.display = 'none';
+      $('swapPic').style.display = 'none';
+      $('postBtn').style.display = 'none';
+      $('toWall').style.display = '';
+      $('toWall').className = 'btn green';
+      $('toWall').textContent = '去最後一關 🎨';
+      const d = document.createElement('div');
+      d.className = 'feedback ok';
+      d.textContent = '🏆 你已完成 4 題，通過第二關了！快去最後一關，把句子變成圖畫吧！';
+      $('writeFb').appendChild(d);
+      if (!prog.rewarded) {
+        prog.rewarded = true; saveProg();
+        setTimeout(openTreasure, 1200);
+      }
+    }
+  }
+  let lockTarget = 'build';
+  const LOCKS = {
+    w2:     { ico: '🔒', txt: '未通過第一關', sub: '先完成第一關的 6 題，才可以打開第二關喔！', go: '去第一關 🧩', to: 'build', color: 'var(--bad)' },
+    w3:     { ico: '🔒', txt: '未通過第二關', sub: '先在第二關完成 4 題，才可以打開最後一關喔！', go: '去第二關 🐾', to: 'write', color: 'var(--bad)' },
+    wall:   { ico: '🔒', txt: '未完成最後一關', sub: '先在最後一關把句子變成圖畫並貼上，才可以進入句子牆喔！', go: '去最後一關 🎨', to: 'final', color: 'var(--bad)' },
+    w2done: { ico: '🏆', txt: '你已通過第二關！', sub: '你已完成 4 題了，去最後一關把句子變成圖畫吧！', go: '去最後一關 🎨', to: 'final', color: 'var(--ok)' }
+  };
+  function openLock(kind) {
+    const k = LOCKS[kind] || LOCKS.w2;
+    $('lockIco').textContent = k.ico;
+    $('lockTxt').textContent = k.txt;
+    $('lockTxt').style.color = k.color;
+    $('lockSub').textContent = k.sub;
+    $('lockGo').textContent = k.go;
+    lockTarget = k.to;
+    const ico = $('lockIco');
+    ico.style.animation = 'none'; void ico.offsetWidth; ico.style.animation = '';
+    $('lockOv').hidden = false; $('lockGo').focus();
+  }
+  function closeLock() { $('lockOv').hidden = true; }
+  $('lockOk').addEventListener('click', closeLock);
+  $('lockGo').addEventListener('click', () => { closeLock(); show(lockTarget); });
+  $('lockOv').addEventListener('click', (e) => { if (e.target === $('lockOv')) closeLock(); });
+  function openTreasure() {
+    const c = $('confetti');
+    c.innerHTML = '';
+    const bits = ['⭐', '🎄', '🎁', '✨', '❄️', '🎉', '🔔', '🍬'];
+    for (let i = 0; i < 44; i++) {
+      const s = document.createElement('span');
+      s.className = 'cf';
+      s.textContent = bits[i % bits.length];
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.fontSize = (1.2 + Math.random() * 1.4) + 'rem';
+      s.style.animationDuration = (2.8 + Math.random() * 2.4) + 's';
+      s.style.animationDelay = (2.4 + Math.random() * 2) + 's';
+      c.appendChild(s);
+    }
+    $('treasureOv').hidden = false;
+    setTimeout(() => $('trClose').focus(), 3600);
+  }
+  $('trClose').addEventListener('click', () => { $('treasureOv').hidden = true; show('final'); });
+});
+</script>
+</body>
+</html>
