@@ -878,7 +878,29 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@1.48.0/dist/umd/lucide.min.js"></script>
-<script>
+<script type="module">
+
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyC4ZMBYQt5CntkhFQkgsOQmbWQ7E5baEcE",
+  authDomain: "chinesewebws1.firebaseapp.com",
+  projectId: "chinesewebws1",
+  storageBucket: "chinesewebws1.firebasestorage.app",
+  messagingSenderId: "358324247585",
+  appId: "1:358324247585:web:6c210d36c937e506a9d760",
+  measurementId: "G-SZC3PHQDXH"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch (e) {} }
   const $ = (id) => document.getElementById(id);
