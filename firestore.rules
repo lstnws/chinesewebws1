@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(data) {
+      return signedIn() && data.uid == request.auth.uid;
+    }
+
+    match /gameAnswers/{answerId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'uid', 'studentNo', 'stage', 'questionId', 'answer',
+          'isCorrect', 'timeMs', 'submittedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid', 'studentNo', 'stage', 'questionId', 'answer',
+          'isCorrect', 'timeMs', 'submittedAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.studentNo is int
+        && request.resource.data.stage is int
+        && request.resource.data.questionId is string
+        && request.resource.data.answer is string
+        && request.resource.data.isCorrect is bool
+        && request.resource.data.timeMs is number
+        && request.resource.data.submittedAt == request.time;
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /progress/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['bestStars', 'lastPlayed'])
+        && request.resource.data.bestStars is number
+        && request.resource.data.lastPlayed == request.time;
+      allow delete: if false;
+    }
+
+    match /wall/{postId} {
+      allow read: if signedIn();
+      allow create: if owns(request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'createdAt', 'sceneId', 'sentence', 'studentNo'
+        ])
+        && request.resource.data.sceneId is string
+        && request.resource.data.sentence is string
+        && request.resource.data.studentNo is int
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if owns(resource.data);
+    }
+
+    match /wall3/{postId} {
+      allow read: if signedIn();
+      allow create: if owns(request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'createdAt', 'verb', 'sentence', 'studentNo', 'who',
+          'whoEmoji', 'what', 'whatEmoji', 'bg', 'extra', 'img1', 'img2', 'img3'
+        ])
+        && request.resource.data.verb is string
+        && request.resource.data.sentence is string
+        && request.resource.data.studentNo is int
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if owns(resource.data);
+    }
+  }
+}
