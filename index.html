@@ -406,6 +406,27 @@
   .no-btn:hover { background: #FFF1C9; }
   .no-btn[aria-pressed="true"] { background: #FF8A3D; border-color: #D9661C; color: #fff; transform: scale(1.08); }
   #coverGo { min-height: 52px; font-size: 1.25rem; padding: 0 28px; }
+  .pin-ov {
+    position: fixed; inset: 0; z-index: 10003; display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(30, 20, 10, .6);
+  }
+  .pin-ov[hidden] { display: none; }
+  .pin-card {
+    width: min(100%, 360px); padding: 22px; border-radius: 22px; background: #fff; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  }
+  .pin-card h2 { margin: 0 0 6px; }
+  .pin-prompt { margin: 0 0 12px; color: var(--muted); }
+  .pin-note { margin: 8px 0; color: var(--muted); font-size: .85rem; }
+  .pin-input {
+    width: 100%; padding: 10px; border: 2px solid #F2D2B6; border-radius: 12px;
+    font: inherit; font-size: 1.8rem; letter-spacing: .5em; text-align: center;
+  }
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .pin-key { min-height: 52px; border: 2px solid #F2D2B6; border-radius: 12px; background: #FFF7EC; font-size: 1.3rem; font-weight: 800; }
+  .pin-error { min-height: 1.5em; margin: 0 0 8px; color: var(--bad); font-weight: 700; }
+  #pinSubmit { min-height: 48px; width: 100%; }
+  #pinCancel { min-height: 44px; margin-top: 8px; }
   @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(-2deg); } }
   @media (max-height: 700px) {
     .cover-title { font-size: 3rem; }
@@ -623,10 +644,22 @@
     <div class="cover-class fun">2A班</div>
     <h1 class="cover-title fun" id="coverTitle">「<span class="ba">把</span>」字句森林</h1>
     <p class="cover-welcome fun">歡迎來到「<span class="ba">把</span>」字句森林的闖關遊戲！</p>
-    <p class="cover-ask">👇🏻 請點選你的學號</p>
-    <div class="no-grid" id="noGrid" role="group" aria-label="學號"></div>
+    <p class="cover-ask">👇🏻 請點選你的學號；老師請按 T</p>
+    <div class="no-grid" id="noGrid" role="group" aria-label="學號或老師登入"></div>
     <button class="btn green" id="coverGo" disabled>請先選學號</button>
   </div>
+</div>
+<div class="pin-ov" id="pinOv" hidden>
+  <section class="pin-card" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <h2 id="pinTitle">登入</h2>
+    <p class="pin-prompt" id="pinPrompt"></p>
+    <p class="pin-note">密碼只在此頁面檢查，不能保護公開內容。</p>
+    <input class="pin-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" aria-label="四位數密碼">
+    <div class="pin-pad" id="pinPad" aria-label="虛擬數字鍵盤"></div>
+    <p class="pin-error" id="pinError" role="alert" hidden></p>
+    <button class="btn green" id="pinSubmit" type="button" disabled>登入</button>
+    <button class="btn" id="pinCancel" type="button">取消</button>
+  </section>
 </div>
 <div class="topbar">
   <button class="pill" id="homeBtn" aria-label="回到主頁"><i data-lucide="house"></i><span>主頁</span></button>
@@ -1023,29 +1056,122 @@ document.addEventListener('DOMContentLoaded', () => {
     13: '梁可臻', 15: '李天翔', 16: '盧思瑤', 17: '顏沁雨', 18: '丁𤋮妶', 19: '翁澤廷',
     20: '王孝妍', 21: '黃嘉葵', 22: '余侒娜', 23: '張恩嘉', 24: '王渤皓'
   };
-  const NOS = Object.keys(ROSTER).map(Number).sort((a, b) => a - b);
+  const NOS = Array.from({ length: 24 }, (_, i) => i + 1);
+  const STUDENT_PASSWORDS = {
+    1: '0101', 2: '0102', 3: '0103', 4: '0104', 5: '0105', 6: '0106',
+    7: '0107', 8: '0108', 9: '0109', 10: '0110', 11: '0111', 12: '0112',
+    13: '0113', 14: '0114', 15: '0115', 16: '0116', 17: '0117', 18: '0118',
+    19: '0119', 20: '0120', 21: '0121', 22: '0122', 23: '0123', 24: '0124'
+  };
+  const TEACHER_PASSWORD = '9601';
   const nameOf = (n) => ROSTER[n] || '';
+  const labelOf = (n) => nameOf(n) || (n + '號');
   let studentNo = 0, pickedNo = 0;
+  let loginTarget = null;
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function pickNo(n) {
-    if (n && !ROSTER[n]) n = 0;
+    if (n && !NOS.includes(n)) n = 0;
     pickedNo = n;
     document.querySelectorAll('#noGrid .no-btn').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.no === n ? 'true' : 'false'));
     $('coverGo').disabled = !n;
-    $('coverGo').textContent = n ? ('我是 ' + nameOf(n) + '，出發！ ▶') : '請先選學號';
+    $('coverGo').textContent = n ? ('我是 ' + labelOf(n) + '，出發！ ▶') : '請先選學號';
   }
+  const pinInput = $('pinInput');
+  const pinSubmit = $('pinSubmit');
+  function updatePinSubmit() {
+    pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 4);
+    pinSubmit.disabled = pinInput.value.length !== 4;
+  }
+  function openLogin(role, no) {
+    if (role === 'student') pickNo(no);
+    loginTarget = { role, no };
+    $('pinTitle').textContent = role === 'teacher' ? '老師登入' : '學生登入';
+    $('pinPrompt').textContent = role === 'teacher' ? '請輸入老師密碼' : '學號 ' + no + ' 號，請輸入四位數密碼';
+    pinInput.value = '';
+    pinSubmit.disabled = true;
+    $('pinError').hidden = true;
+    $('pinError').textContent = '';
+    $('pinOv').hidden = false;
+    pinInput.focus();
+  }
+  function closeLogin() {
+    $('pinOv').hidden = true;
+    loginTarget = null;
+  }
+  function finishLogin() {
+    if (!loginTarget || pinInput.value.length !== 4) return;
+    const valid = loginTarget.role === 'teacher'
+      ? pinInput.value === TEACHER_PASSWORD
+      : pinInput.value === STUDENT_PASSWORDS[loginTarget.no];
+    if (!valid) {
+      $('pinError').textContent = '密碼不正確，請再試一次。';
+      $('pinError').hidden = false;
+      pinInput.value = '';
+      updatePinSubmit();
+      pinInput.focus();
+      return;
+    }
+
+    const isTeacher = loginTarget.role === 'teacher';
+    studentNo = isTeacher ? 0 : loginTarget.no;
+    pickedNo = isTeacher ? 0 : studentNo;
+    showNames = isTeacher;
+    $('nameBtn').setAttribute('aria-pressed', showNames ? 'true' : 'false');
+    $('noLabel').textContent = isTeacher ? '老師' : labelOf(studentNo);
+    if (!isTeacher) lsSet('ba2a_no', String(studentNo));
+    $('cover').hidden = true;
+    document.body.classList.remove('cover-open');
+    closeLogin();
+    loadProg();
+    notify(isTeacher ? '老師登入成功！' : '歡迎你，' + (nameOf(studentNo) || studentNo + '號同學') + '！', 'success');
+  }
+  pinInput.addEventListener('input', updatePinSubmit);
+  pinInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') finishLogin();
+    if (event.key === 'Escape') closeLogin();
+  });
+  pinSubmit.addEventListener('click', finishLogin);
+  $('pinCancel').addEventListener('click', closeLogin);
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '清除', '0', '⌫'].forEach((key) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pin-key';
+    button.textContent = key;
+    button.setAttribute('aria-label', key === '清除' ? '清除密碼' : key === '⌫' ? '刪除一位' : key);
+    button.addEventListener('click', () => {
+      if (key === '清除') pinInput.value = '';
+      else if (key === '⌫') pinInput.value = pinInput.value.slice(0, -1);
+      else if (pinInput.value.length < 4) pinInput.value += key;
+      updatePinSubmit();
+      pinInput.focus();
+    });
+    $('pinPad').appendChild(button);
+  });
+  $('pinOv').addEventListener('click', (event) => {
+    if (event.target === $('pinOv')) closeLogin();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !$('pinOv').hidden) closeLogin();
+  });
   (function buildCover() {
     const g = $('noGrid');
     NOS.forEach((i) => {
       const b = document.createElement('button');
       b.className = 'no-btn'; b.type = 'button'; b.dataset.no = i; b.textContent = i;
       b.setAttribute('aria-label', i + ' 號'); b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', () => pickNo(i));
+      b.addEventListener('click', () => openLogin('student', i));
       g.appendChild(b);
     });
+    const teacherButton = document.createElement('button');
+    teacherButton.className = 'no-btn';
+    teacherButton.type = 'button';
+    teacherButton.textContent = 'T';
+    teacherButton.setAttribute('aria-label', '老師登入');
+    teacherButton.addEventListener('click', () => openLogin('teacher'));
+    g.appendChild(teacherButton);
     const last = parseInt(lsGet('ba2a_no'), 10);
-    if (ROSTER[last]) pickNo(last);
+    if (NOS.includes(last)) pickNo(last);
   })();
   function openCover() {
     pickNo(studentNo || pickedNo);
@@ -1054,13 +1180,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   $('coverGo').addEventListener('click', () => {
     if (!pickedNo) return;
-    studentNo = pickedNo;
-    lsSet('ba2a_no', String(studentNo));
-    $('noLabel').textContent = nameOf(studentNo) || (studentNo + '號');
-    $('cover').hidden = true;
-    document.body.classList.remove('cover-open');
-    loadProg();
-    notify('歡迎你，' + nameOf(studentNo) + '！', 'success');
+    openLogin('student', pickedNo);
   });
   $('noBtn').addEventListener('click', openCover);
 
