@@ -887,8 +887,21 @@ import {
   getFirestore,
   collection,
   addDoc,
-  serverTimestamp
+  serverTimestamp,
+  getDocs,
+  query,
+  orderBy,
+  limit,
+  deleteDoc,
+  doc,
+  getDoc,
+  setDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import {
+  getAuth,
+  signInAnonymously,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
@@ -905,13 +918,47 @@ const firebaseConfig = {
   
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+const db = getFirestore(app);
+const auth = getAuth(app);
+let currentUser = null;
+const authReady = new Promise((resolve) => {
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    resolve(user);
+  });
+  signInAnonymously(auth).catch((error) => {
+    console.error('Firebase anonymous sign-in failed:', error);
+  });
+});
+
+function notify(message, type = 'info') {
+  let toast = document.getElementById('appToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'appToast';
+    toast.setAttribute('role', 'status');
+    toast.style.cssText = 'position:fixed;z-index:9999;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(90vw,560px);padding:12px 16px;border-radius:12px;background:#fff;color:#2f261c;box-shadow:0 8px 24px rgba(0,0,0,.18);text-align:center';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.style.border = type === 'success' ? '2px solid #4caf50' : type === 'error' ? '2px solid #d84a4a' : '2px solid #c9a85a';
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { toast.remove(); }, 3200);
+}
+function confirmAction(message) {
+  return Promise.resolve(window.confirm(message));
+}
+async function saveCloudProgress() {
+  if (!currentUser) return;
+  await setDoc(doc(db, 'progress', currentUser.uid), {
+    studentNo: studentNo || 0,
+    bestStars,
+    lastPlayed: new Date().toISOString()
+  });
+}
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch (e) {} }
   const $ = (id) => document.getElementById(id);
-  </script>
-  <script>
-                          
   /* ---------- Data ---------- */
   const QUESTIONS = [
     { id: 'q1', cards: ['波波', '把', '書本', '放回書架上'], task: '波波要收拾書本 📚', spot: 0 },
@@ -1013,29 +1060,33 @@ document.addEventListener('DOMContentLoaded', () => {
     $('cover').hidden = true;
     document.body.classList.remove('cover-open');
     loadProg();
-    zense.toast('歡迎你，' + nameOf(studentNo) + '！', { type: 'success' });
+    notify('歡迎你，' + nameOf(studentNo) + '！', 'success');
   });
   $('noBtn').addEventListener('click', openCover);
 
   /* ---------- Session ---------- */
   const ready = (async () => {
     try {
-      if (window.zense && zense.ready) await zense.ready;
-      canSave = !!(window.zense && zense.viewer && zense.viewer.canSave);
-      dataOn = !!(window.zense && zense.data && zense.data.enabled);
-      isOwner = !!(window.zense && zense.viewer && zense.viewer.isOwner);
+      await authReady;
+      canSave = !!currentUser;
+      dataOn = !!currentUser;
+      isOwner = false;
       if (!canSave) {
-        $('saveNote').textContent = '提示：登入後才會記錄成績和把句子貼到句子牆；現在仍然可以練習。';
+        $('saveNote').textContent = '提示：目前未連接 Firebase，成績和句子不能上傳；現在仍然可以練習。';
       } else {
-        $('saveNote').textContent = zense.viewer.name ? ('你好，' + zense.viewer.name + '！你的成績和句子會記錄給老師。') : '';
+        $('saveNote').textContent = '你好！你的成績和句子會記錄給老師。';
         try {
-          const rec = await zense.data.collection('progress').get('me');
-          if (rec && rec.data) bestStars = rec.data.bestStars || 0;
+          const rec = await getDoc(doc(db, 'progress', currentUser.uid));
+          if (rec.exists()) bestStars = rec.data().bestStars || 0;
         } catch (e) {}
       }
-      if (isOwner) { showNames = false; }
       updateLockUI();
-    } catch (e) {}
+    } catch (error) {
+      console.error('Firebase ready check failed:', error);
+      canSave = false;
+      dataOn = false;
+      updateLockUI();
+    }
   })();
 
   async function ensureAttempt() {
@@ -1044,7 +1095,7 @@ document.addEventListener('DOMContentLoaded', () => {
     attemptStarting = (async () => {
       try {
         await ready;
-        attempt = await zense.attempt.start();
+        attempt = null;
         finished = false;
       } catch (e) { attempt = null; }
       attemptStarting = null;
@@ -1071,7 +1122,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (id === 'write') { if (!curScene) nextScene(); updateWriteNote(); }
     if (id === 'final') {
       if (!curVerb) nextVerb();
-      $('finalNote').textContent = canSave ? '' : '提示：登入後才可以把圖畫貼到句子牆。';
+      $('finalNote').textContent = canSave ? '' : '提示：目前未連接 Firebase，圖畫不能上傳到句子牆。';
     }
     if (id === 'wall') { loadWall(); }
   }
@@ -1250,12 +1301,12 @@ document.addEventListener('DOMContentLoaded', () => {
     finished = true;
     const myStars = stars, myCorrect = correctCount;
     $('againBtn').disabled = true;
-    $('endSave').textContent = canSave ? '正在記錄成績…' : '登入後才會記錄成績。';
+    $('endSave').textContent = canSave ? '正在記錄成績…' : '目前未連接 Firebase，不能記錄成績。';
     try {
       if (attempt) await attempt.finish();
       if (canSave) {
         if (myStars > bestStars) bestStars = myStars;
-        await zense.data.collection('progress').set('me', { bestStars, lastPlayed: new Date().toISOString() });
+        await saveCloudProgress();
         $('endSave').textContent = '✔ 成績已記錄給老師。';
       }
     } catch (e) {
@@ -1330,7 +1381,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function updatePostBtn() { $('postBtn').disabled = posting || posted || !$('say').value.trim(); }
   function updateWriteNote() {
-    $('writeNote').textContent = canSave ? '' : '提示：登入後才可以把句子交給老師。';
+    $('writeNote').textContent = canSave ? '' : '提示：目前未連接 Firebase，句子不能上傳給老師。';
   }
   $('say').addEventListener('input', onSay);
   $('say').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!$('postBtn').disabled) $('postBtn').click(); } });
@@ -1355,7 +1406,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('hwBtn').textContent = open ? '✖ 收起手寫說明' : '✍️ 不會打字？用手寫';
   });
   $('swapPic').addEventListener('click', () => {
-    if ($('say').value.trim()) { zense.confirm('換圖會清除你寫的句子，確定嗎？').then((ok) => { if (ok) nextScene(); }); }
+    if ($('say').value.trim()) { confirmAction('換圖會清除你寫的句子，確定嗎？').then((ok) => { if (ok) nextScene(); }); }
     else nextScene();
   });
   $('nextPic').addEventListener('click', nextScene);
@@ -1369,7 +1420,7 @@ document.addEventListener('DOMContentLoaded', () => {
       $('writeFb').innerHTML = '';
       const d = document.createElement('div');
       d.className = 'feedback info';
-      d.textContent = '你寫的句子：' + s + '（登入後才可以把句子交給老師）';
+      d.textContent = '你寫的句子：' + s + '（Firebase 未連接，這次沒有上傳）';
       $('writeFb').appendChild(d);
       markDone(curScene.id);
       return;
@@ -1377,7 +1428,10 @@ document.addEventListener('DOMContentLoaded', () => {
     posting = true; updatePostBtn();
     $('postBtn').textContent = '貼上中…';
     try {
-      await zense.data.collection('wall').add({ sceneId: curScene.id, sentence: s, studentNo: studentNo || 0 });
+      await addDoc(collection(db, 'wall'), {
+        uid: currentUser.uid, sceneId: curScene.id, sentence: s,
+        studentNo, createdAt: serverTimestamp()
+      });
       posted = true;
       addStar(1);
       $('say').disabled = true;
@@ -1666,10 +1720,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (ok) {
       $('copyPrompt').textContent = '✅ 已複製';
-      zense.toast('已複製！現在打開 Gemini，貼上並傳送。', { type: 'success' });
+      notify('已複製！現在打開 Gemini，貼上並傳送。', 'success');
     } else {
       try { t.focus(); t.select(); } catch (e) {}
-      zense.toast('請長按灰框內的文字，選「全選」再選「拷貝」。', { type: 'info' });
+      notify('請長按灰框內的文字，選「全選」再選「拷貝」。');
     }
   }
   function shrinkImage(file) {
@@ -1788,7 +1842,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('makeArt').addEventListener('click', () => checkSentence());
   $('copyPrompt').addEventListener('click', copyGemPrompt);
   $('gemLink').addEventListener('click', () => {
-    zense.toast('如果 Gemini 沒有打開，請在 Safari 輸入 gemini.google.com', { type: 'info' });
+    notify('如果 Gemini 沒有打開，請在 Safari 輸入 gemini.google.com');
   });
   $('copyGemUrl').addEventListener('click', async () => {
     const url = 'https://gemini.google.com/app';
@@ -1802,7 +1856,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ok = document.execCommand('copy'); t.remove();
       } catch (e) { ok = false; }
     }
-    zense.toast(ok ? '已複製網址！在 Safari 網址列貼上就可以打開 Gemini。' : '請在 Safari 輸入 gemini.google.com', { type: ok ? 'success' : 'info' });
+    notify(ok ? '已複製網址！在 Safari 網址列貼上就可以打開 Gemini。' : '請在 Safari 輸入 gemini.google.com', ok ? 'success' : 'info');
   });
   $('imgFile').addEventListener('change', onPickImg);
   $('post3').addEventListener('click', async () => {
@@ -1820,11 +1874,13 @@ document.addEventListener('DOMContentLoaded', () => {
       rec.img2 = src.slice(IMG_PART, IMG_PART * 2);
       rec.img3 = src.slice(IMG_PART * 2);
     }
-    if (!canSave || !dataOn) { fb3('info', '🎨 圖畫完成了！（登入後才可以貼到句子牆）'); done3(); return; }
+    if (!canSave || !dataOn) { fb3('info', 'Firebase 未連接，圖畫沒有上傳到句子牆。'); done3(); return; }
     posting3 = true;
     $('post3').disabled = true; $('post3').textContent = '貼上中…';
     try {
-      await zense.data.collection('wall3').add(rec);
+      await addDoc(collection(db, 'wall3'), {
+        ...rec, uid: currentUser.uid, createdAt: serverTimestamp()
+      });
       addStar(1);
       fb3('ok', '📌 已貼到句子牆！老師會和大家一起看看。');
       done3();
@@ -1869,24 +1925,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (wallLoading) return;
     await ready;
     if (!dataOn) {
-      $('wallMsg').innerHTML = '<div class="empty">句子牆需要在 Zense AI 內開啟並登入才可以使用。</div>';
+      $('wallMsg').innerHTML = '<div class="empty">句子牆目前未能連接 Firebase，請稍後再試。</div>';
       $('wallGrid').innerHTML = ''; $('filters').innerHTML = ''; $('wallCount').textContent = '句子：–';
       return;
     }
     wallLoading = true;
     if (!wallLoadedOnce && !silent) $('wallMsg').innerHTML = '<div class="empty"><div class="spinner"></div>載入句子中…</div>';
     try {
-      const col = zense.data.collection('wall3');
-      let all = [], cursor = null;
-      for (let i = 0; i < 5; i++) {
-        const opts = { orderBy: 'createdAt', direction: 'desc', limit: 100 };
-        if (cursor) opts.cursor = cursor;
-        const res = await col.list(opts);
-        all = all.concat(res.records || []);
-        if (!res.nextCursor) break;
-        cursor = res.nextCursor;
-      }
-      wallRecords = all;
+      const result = await getDocs(query(collection(db, 'wall3'), orderBy('createdAt', 'desc'), limit(500)));
+      wallRecords = result.docs.map((snapshot) => {
+        const data = snapshot.data();
+        return { id: snapshot.id, data, author: { isMe: data.uid === currentUser.uid } };
+      });
       wallLoadedOnce = true;
       $('wallMsg').innerHTML = '';
       renderWall();
@@ -2004,18 +2054,19 @@ document.addEventListener('DOMContentLoaded', () => {
   $('spotDel').addEventListener('click', async () => {
     const r = spotList[spotIdx];
     if (!r) return;
-    const ok = await zense.confirm('確定刪除這句子嗎？');
+    const ok = await confirmAction('確定刪除這句子嗎？');
     if (!ok) return;
     try {
-      await zense.data.collection('wall3').remove(r.id);
+      await deleteDoc(doc(db, 'wall3', r.id));
       wallRecords = wallRecords.filter((x) => x.id !== r.id);
       spotList.splice(spotIdx, 1);
       if (spotIdx >= spotList.length) spotIdx = spotList.length - 1;
       renderWall();
       if (spotList.length) renderSpot(); else closeSpot();
-      zense.toast('已刪除', { type: 'success' });
-    } catch (e) {
-      zense.toast('未能刪除，請再試一次', { type: 'error' });
+      notify('已刪除', 'success');
+    } catch (error) {
+      console.error('Firebase wall delete failed:', error);
+      notify('未能刪除，請再試一次', 'error');
     }
   });
 
@@ -2044,6 +2095,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function markDone(id) {
     if (!prog.done.includes(id)) prog.done.push(id);
     saveProg(); updateLockUI();
+    saveCloudProgress().catch((error) => console.error('Firebase progress save failed:', error));
     if (prog.done.length >= 4) {
       // 第二關完成：不再寫下一題，邀請進入句子牆
       $('nextPic').style.display = 'none';
