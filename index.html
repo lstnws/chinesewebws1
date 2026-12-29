@@ -928,7 +928,8 @@ import {
   deleteDoc,
   doc,
   getDoc,
-  setDoc
+  setDoc,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import {
   getAuth,
@@ -1114,12 +1115,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const isTeacher = loginTarget.role === 'teacher';
-    studentNo = isTeacher ? 0 : loginTarget.no;
-    pickedNo = isTeacher ? 0 : studentNo;
-    showNames = isTeacher;
-    $('nameBtn').setAttribute('aria-pressed', showNames ? 'true' : 'false');
-    $('noLabel').textContent = isTeacher ? '老師' : labelOf(studentNo);
-    if (!isTeacher) lsSet('ba2a_no', String(studentNo));
+    if (isTeacher) {
+      sessionStorage.setItem('ba2a_teacher_view', 'true');
+      window.location.href = 'teacher.html';
+      closeLogin();
+      return;
+    }
+    studentNo = loginTarget.no;
+    pickedNo = studentNo;
+    activeSubmissionId = '';
+    showNames = false;
+    $('nameBtn').setAttribute('aria-pressed', 'false');
+    $('noLabel').textContent = labelOf(studentNo);
+    lsSet('ba2a_no', String(studentNo));
     $('cover').hidden = true;
     document.body.classList.remove('cover-open');
     closeLogin();
@@ -1208,6 +1216,72 @@ document.addEventListener('DOMContentLoaded', () => {
       updateLockUI();
     }
   })();
+
+  let activeSubmissionId = '';
+  function submissionStorageKey() { return 'ba2a_submission_' + studentNo; }
+  async function ensureSubmission() {
+    if (!currentUser || !studentNo) throw new Error('Student session is unavailable');
+    const key = submissionStorageKey();
+    const rememberedId = activeSubmissionId || lsGet(key);
+    if (rememberedId) {
+      const existing = await getDoc(doc(db, 'submissions', rememberedId));
+      if (existing.exists()) {
+        const data = existing.data();
+        if (data.studentUid === currentUser.uid && data.studentNo === studentNo) {
+          activeSubmissionId = rememberedId;
+          return rememberedId;
+        }
+      }
+    }
+
+    const submission = await addDoc(collection(db, 'submissions'), {
+      studentNo,
+      studentUid: currentUser.uid,
+      studentName: nameOf(studentNo),
+      status: 'in_progress',
+      startedAt: serverTimestamp(),
+      submittedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      autoScore: 0,
+      maxAutoScore: 0,
+      teacherScore: 0,
+      maxTeacherScore: 0,
+      totalScore: 0,
+      maxScore: 0
+    });
+    activeSubmissionId = submission.id;
+    lsSet(key, submission.id);
+    return submission.id;
+  }
+  async function saveSubmissionAnswer(answerId, answer) {
+    const submissionId = await ensureSubmission();
+    await setDoc(doc(db, 'submissions', submissionId, 'answers', answerId), {
+      ...answer,
+      answeredAt: serverTimestamp()
+    }, { merge: true });
+    await setDoc(doc(db, 'submissions', submissionId), {
+      submittedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      status: answer.stage === 'word-order' ? 'in_progress' : 'submitted'
+    }, { merge: true });
+    return submissionId;
+  }
+  async function updateSubmissionAutoScore(autoScore, status) {
+    if (!activeSubmissionId) return;
+    const submissionRef = doc(db, 'submissions', activeSubmissionId);
+    const submission = await getDoc(submissionRef);
+    if (!submission.exists()) return;
+    const teacherScore = submission.data().teacherScore || 0;
+    await updateDoc(submissionRef, {
+      autoScore,
+      maxAutoScore: QUESTIONS.length,
+      totalScore: autoScore + teacherScore,
+      maxScore: QUESTIONS.length + (submission.data().maxTeacherScore || 0),
+      status,
+      submittedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+  }
 
   async function ensureAttempt() {
     if (attempt) return attempt;
@@ -1394,6 +1468,25 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         $('buildFb').innerHTML = '<div class="feedback bad">差一點點！記住：誰＋把＋甚麼＋怎樣了。<span class="ans">正確答案：' + (r.correctAnswer || '') + '</span></div>';
       }
+      if (canSave) {
+        try {
+          await saveSubmissionAnswer('build_' + q.id, {
+            stage: 'word-order',
+            questionId: q.id,
+            prompt: q.task,
+            studentAnswer: sentence,
+            correctAnswer: r.correctAnswer || q.cards.join(''),
+            isCorrect: !!r.correct,
+            autoPoints: r.correct ? 1 : 0,
+            autoMaxPoints: 1,
+            timeMs: Date.now() - qStart
+          });
+          await updateSubmissionAutoScore(correctCount, 'in_progress');
+        } catch (error) {
+          console.error('Firebase submission answer save failed:', error);
+          notify('答案未能記錄給老師，請檢查網絡。', 'error');
+        }
+      }
       tidy[q.spot] = true;
       renderRoom(q.spot);
       renderCards();
@@ -1427,6 +1520,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (canSave) {
         if (myStars > bestStars) bestStars = myStars;
         await saveCloudProgress();
+        await updateSubmissionAutoScore(myCorrect, 'submitted');
         $('endSave').textContent = '✔ 成績已記錄給老師。';
       }
     } catch (e) {
@@ -1442,6 +1536,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   $('againBtn').addEventListener('click', () => {
     qIdx = 0; correctCount = 0; cards = []; attempt = null; finished = false;
+    activeSubmissionId = '';
+    lsSet(submissionStorageKey(), '');
     tidy.fill(false);
     show('build');
   });
@@ -1548,10 +1644,25 @@ document.addEventListener('DOMContentLoaded', () => {
     posting = true; updatePostBtn();
     $('postBtn').textContent = '貼上中…';
     try {
-      await addDoc(collection(db, 'wall'), {
+      const wallSubmission = await addDoc(collection(db, 'wall'), {
         uid: currentUser.uid, sceneId: curScene.id, sentence: s,
         studentNo, createdAt: serverTimestamp()
       });
+      try {
+        await saveSubmissionAnswer('write_' + curScene.id, {
+          stage: 'picture-writing',
+          questionId: curScene.id,
+          prompt: curScene.name,
+          studentAnswer: s,
+          sceneId: curScene.id,
+          wallId: wallSubmission.id,
+          autoPoints: 0,
+          autoMaxPoints: 0
+        });
+      } catch (error) {
+        console.error('Firebase writing answer save failed:', error);
+        notify('句子已交出，但未能加入老師的成績記錄。', 'error');
+      }
       posted = true;
       addStar(1);
       $('say').disabled = true;
@@ -1998,9 +2109,26 @@ document.addEventListener('DOMContentLoaded', () => {
     posting3 = true;
     $('post3').disabled = true; $('post3').textContent = '貼上中…';
     try {
-      await addDoc(collection(db, 'wall3'), {
+      const wallSubmission = await addDoc(collection(db, 'wall3'), {
         ...rec, uid: currentUser.uid, createdAt: serverTimestamp()
       });
+      try {
+        await saveSubmissionAnswer('final_' + Date.now(), {
+          stage: 'sentence-to-picture',
+          questionId: d.verb || 'final',
+          prompt: '用動作詞「' + (d.verb || '') + '」寫句子',
+          studentAnswer: d.sentence,
+          verb: d.verb || '',
+          who: d.who || '',
+          what: d.what || '',
+          wallId: wallSubmission.id,
+          autoPoints: 0,
+          autoMaxPoints: 0
+        });
+      } catch (error) {
+        console.error('Firebase final answer save failed:', error);
+        notify('作品已貼上，但未能加入老師的成績記錄。', 'error');
+      }
       addStar(1);
       fb3('ok', '📌 已貼到句子牆！老師會和大家一起看看。');
       done3();

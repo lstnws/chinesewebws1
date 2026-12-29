@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>學生答案與評分</title>
+<style>
+  :root { font-family: system-ui, "Noto Sans TC", sans-serif; color: #2b2733; background: #fff7ec; }
+  body { margin: 0; padding: 20px; }
+  main { max-width: 900px; margin: auto; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  h1 { margin: 8px 0; }
+  button, .back { border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+  button { background: #287c4a; color: white; }
+  .back { display: inline-block; background: #fff; color: #2b2733; text-decoration: none; }
+  #message { padding: 12px; border-radius: 10px; background: #fff1c9; }
+  .summary, .answer { margin: 14px 0; padding: 18px; border-radius: 14px; background: white; box-shadow: 0 2px 8px #553c2018; }
+  .summary { display: flex; flex-wrap: wrap; gap: 14px 28px; }
+  .muted { color: #6a6475; }
+  .answer h2 { margin: 0 0 12px; font-size: 1.15rem; }
+  .answer p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .grading { display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 10px; margin-top: 16px; }
+  .grading label { display: grid; gap: 4px; font-weight: 700; }
+  .grading input, .grading textarea { box-sizing: border-box; width: 100%; padding: 9px; border: 1px solid #c9c1b5; border-radius: 8px; font: inherit; }
+  .grading textarea { min-height: 72px; }
+  .grading .feedback { grid-column: 1 / -1; }
+  .grading button { grid-column: 1 / -1; }
+  .score { font-weight: 800; color: #287c4a; }
+  @media (max-width: 550px) { .grading { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="back" href="teacher.html">← 提交記錄</a>
+    <h1>學生答案與評分</h1>
+  </header>
+  <p id="message" role="status">正在載入提交答案…</p>
+  <section class="summary" id="summary" hidden></section>
+  <div id="answers"></div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  collection, doc, getDoc, getDocs, getFirestore, serverTimestamp, updateDoc
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC4ZMBYQt5CntkhFQkgsOQmbWQ7E5baEcE",
+  authDomain: "chinesewebws1.firebaseapp.com",
+  projectId: "chinesewebws1",
+  storageBucket: "chinesewebws1.firebasestorage.app",
+  messagingSenderId: "358324247585",
+  appId: "1:358324247585:web:6c210d36c937e506a9d760",
+  measurementId: "G-SZC3PHQDXH"
+};
+const $ = (id) => document.getElementById(id);
+const submissionId = new URLSearchParams(location.search).get('id');
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+let submissionData;
+let answers = [];
+
+function addText(parent, tag, label, value, className = '') {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (label) {
+    const strong = document.createElement('strong');
+    strong.textContent = label;
+    el.append(strong, document.createTextNode(' '));
+  }
+  el.appendChild(document.createTextNode(value == null || value === '' ? '—' : String(value)));
+  parent.appendChild(el);
+  return el;
+}
+function renderSummary() {
+  const summary = $('summary');
+  summary.replaceChildren();
+  summary.hidden = false;
+  addText(summary, 'div', '提交 ID', submissionId);
+  addText(summary, 'div', '學生編號', (submissionData.studentNo ?? '—') + (submissionData.studentName ? ' ' + submissionData.studentName : ''));
+  addText(summary, 'div', '自動評分', (submissionData.autoScore ?? 0) + ' / ' + (submissionData.maxAutoScore ?? 0));
+  addText(summary, 'div', '老師評分', (submissionData.teacherScore ?? 0) + ' / ' + (submissionData.maxTeacherScore ?? 0));
+  addText(summary, 'div', '總分', (submissionData.totalScore ?? 0) + ' / ' + (submissionData.maxScore ?? 0), 'score');
+}
+function renderAnswers() {
+  const container = $('answers');
+  container.replaceChildren();
+  if (!answers.length) {
+    $('message').textContent = '這份提交目前沒有答案。';
+    return;
+  }
+  $('message').textContent = '共 ' + answers.length + ' 個答案。寫作題可在此輸入老師分數和評語。';
+  answers.forEach(({ id, data }) => {
+    const card = document.createElement('article');
+    card.className = 'answer';
+    addText(card, 'h2', '', (data.stage || '答案') + (data.questionId ? ' · ' + data.questionId : ''));
+    addText(card, 'p', '題目：', data.prompt);
+    addText(card, 'p', '學生答案：', data.studentAnswer);
+    if (data.correctAnswer) addText(card, 'p', '參考答案：', data.correctAnswer);
+    if (data.autoMaxPoints) {
+      addText(card, 'p', '作答結果：', data.isCorrect ? '正確' : '未答對');
+      addText(card, 'p', '自動評分：', (data.autoPoints ?? 0) + ' / ' + data.autoMaxPoints);
+    }
+    if (data.wallId) addText(card, 'p', '句子牆記錄：', data.wallId, 'muted');
+    if ((data.autoMaxPoints ?? 0) > 0) {
+      if (data.teacherFeedback) addText(card, 'p', '老師評語：', data.teacherFeedback);
+    } else {
+      const form = document.createElement('form');
+      form.className = 'grading';
+      const scoreLabel = document.createElement('label');
+      scoreLabel.textContent = '老師分數';
+      const scoreInput = document.createElement('input');
+      scoreInput.type = 'number';
+      scoreInput.min = '0';
+      scoreInput.step = '0.5';
+      scoreInput.value = String(data.teacherScore ?? 0);
+      scoreLabel.appendChild(scoreInput);
+      const maxLabel = document.createElement('label');
+      maxLabel.textContent = '此題滿分';
+      const maxInput = document.createElement('input');
+      maxInput.type = 'number';
+      maxInput.min = '0';
+      maxInput.step = '0.5';
+      maxInput.value = String(data.teacherMaxPoints ?? 0);
+      maxLabel.appendChild(maxInput);
+      const feedbackLabel = document.createElement('label');
+      feedbackLabel.className = 'feedback';
+      feedbackLabel.textContent = '老師評語';
+      const feedbackInput = document.createElement('textarea');
+      feedbackInput.value = data.teacherFeedback || '';
+      feedbackLabel.appendChild(feedbackInput);
+      const status = document.createElement('span');
+      status.className = 'muted feedback';
+      status.setAttribute('role', 'status');
+      const save = document.createElement('button');
+      save.type = 'submit';
+      save.textContent = '儲存此題評分';
+      form.append(scoreLabel, maxLabel, feedbackLabel, status, save);
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const score = Number(scoreInput.value);
+        const maxScore = Number(maxInput.value);
+        if (!Number.isFinite(score) || !Number.isFinite(maxScore) || score < 0 || maxScore < 0 || score > maxScore) {
+          status.textContent = '請輸入有效分數，分數不可高於此題滿分。';
+          return;
+        }
+        save.disabled = true;
+        status.textContent = '正在儲存…';
+        try {
+          await updateDoc(doc(db, 'submissions', submissionId, 'answers', id), {
+            teacherScore: score,
+            teacherMaxPoints: maxScore,
+            teacherFeedback: feedbackInput.value.trim(),
+            gradedAt: serverTimestamp()
+          });
+          data.teacherScore = score;
+          data.teacherMaxPoints = maxScore;
+          data.teacherFeedback = feedbackInput.value.trim();
+          await recalculateScore();
+          renderSummary();
+          status.textContent = '已儲存。';
+        } catch (error) {
+          console.error('Answer score save failed:', error);
+          status.textContent = '儲存失敗，請檢查 Firestore 權限及網絡。';
+        } finally {
+          save.disabled = false;
+        }
+      });
+      card.appendChild(form);
+    }
+    container.appendChild(card);
+  });
+}
+async function recalculateScore() {
+  const teacherScore = answers.reduce((sum, item) => sum + Number(item.data.teacherScore || 0), 0);
+  const maxTeacherScore = answers.reduce((sum, item) => sum + Number(item.data.teacherMaxPoints || 0), 0);
+  const autoScore = answers.reduce((sum, item) => sum + Number(item.data.autoPoints || 0), 0);
+  const maxAutoScore = answers.reduce((sum, item) => sum + Number(item.data.autoMaxPoints || 0), 0);
+  const next = {
+    teacherScore, maxTeacherScore, autoScore, maxAutoScore,
+    totalScore: teacherScore + autoScore,
+    maxScore: maxTeacherScore + maxAutoScore,
+    updatedAt: serverTimestamp()
+  };
+  await updateDoc(doc(db, 'submissions', submissionId), next);
+  submissionData = { ...submissionData, ...next };
+}
+async function loadSubmission() {
+  if (!submissionId || !/^[A-Za-z0-9_-]+$/.test(submissionId)) {
+    $('message').textContent = '缺少提交 ID。';
+    return;
+  }
+  try {
+    if (!auth.currentUser) await signInAnonymously(auth);
+    const snapshot = await getDoc(doc(db, 'submissions', submissionId));
+    if (!snapshot.exists()) {
+      $('message').textContent = '找不到這份提交記錄。';
+      return;
+    }
+    submissionData = snapshot.data();
+    const answerSnapshot = await getDocs(collection(db, 'submissions', submissionId, 'answers'));
+    answers = answerSnapshot.docs.map((answer) => ({ id: answer.id, data: answer.data() }));
+    answers.sort((a, b) => {
+      const left = a.data.answeredAt?.toMillis?.() || 0;
+      const right = b.data.answeredAt?.toMillis?.() || 0;
+      return left - right;
+    });
+    renderSummary();
+    renderAnswers();
+  } catch (error) {
+    console.error('Submission detail load failed:', error);
+    $('message').textContent = '載入失敗。請確認 Firestore 已允許目前登入方式讀取提交及答案。';
+  }
+}
+if (sessionStorage.getItem('ba2a_teacher_view') !== 'true') {
+  window.location.replace('index.html');
+} else {
+  loadSubmission();
+}
+</script>
+</body>
+</html>
