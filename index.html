@@ -1447,9 +1447,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = $('checkBtn');
     btn.disabled = true; btn.textContent = '批改中…';
     try {
-      const at = await ensureAttempt();
-      if (!at) throw new Error('no attempt');
-      const r = await at.submit(q.id, sentence, { timeMs: Date.now() - qStart });
+      //const at = await ensureAttempt();
+      //if (!at) throw new Error('no attempt');
+      //const r = await at.submit(q.id, sentence, { timeMs: Date.now() - qStart });
+      // Calculate the correct answer locally
+      const correctAnswer = q.cards.join('');
+
+      // Compare the student's answer
+      const isCorrect = sentence === correctAnswer;
+      
+      // Keep the existing result structure
+      const r = {
+        correct: isCorrect,
+        correctAnswer: correctAnswer
+      };
       qAnswered = true;
       if (r.correct) {
         correctCount++;
@@ -1486,8 +1497,14 @@ document.addEventListener('DOMContentLoaded', () => {
       $('nextQ').textContent = qIdx === QUESTIONS.length - 1 ? '完成第一關 ▶' : '下一題 ▶';
       $('nextQ').focus();
     } catch (e) {
+    
+      console.error("Stage 1 grading failed:", e);
+    
       btn.disabled = false;
-      $('buildFb').innerHTML = '<div class="feedback info">暫時未能批改，請檢查網絡後再按一次「檢查答案」。</div>';
+    
+      $('buildFb').textContent =
+        `批改失敗：${e.message || 'unknown error'}`;
+    
     }
     btn.textContent = '檢查答案';
   });
