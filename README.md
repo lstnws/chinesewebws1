@@ -1,6 +1,17 @@
 # chinesewebws1
 Chinese Web Worksheet 1
 
+## Local image assets
+
+Page images are stored in `assets/` and referenced with relative URLs:
+
+- `assets/bear-and-animal-friends.png` — home illustration and cover backgrounds
+- `assets/messy-room.png` — first-stage room illustration
+- `assets/class-trip.jpg` — treasure reward photo
+
+Animal action scenes use emoji illustrations because their original image files
+are not included in the repository.
+
 ## Firestore submission records
 
 The app writes one Firestore document per student activity run:

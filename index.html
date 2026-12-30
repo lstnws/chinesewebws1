@@ -330,7 +330,7 @@
   .cover {
     position: fixed; inset: 0; z-index: 10000; overflow: auto;
     display: flex; align-items: flex-start; justify-content: center; padding: 2.5vh 16px 16px;
-    background: #CFEFC4 url('https://files.zenseai.io/creative-studio/5b291b7c-6640-4f57-8b82-14685feb49a1/2026-11-18_7524_0_Wide_landscape_children_s_pict.png') center bottom / cover no-repeat;
+    background: #CFEFC4 url('assets/bear-and-animal-friends.png') center bottom / cover no-repeat;
   }
   .cover[hidden] { display: none; }
   body.cover-open { overflow: hidden; }
@@ -456,7 +456,7 @@
     position: fixed; inset: 0; z-index: 10002; overflow: hidden;
     background:
       linear-gradient(rgba(20, 50, 10, .18), rgba(20, 50, 10, .28)),
-      #9ED98A url('https://files.zenseai.io/creative-studio/06a88f78-172b-4742-b411-946f659d0c5f/2026-11-18_7539_0_Wide_landscape_children_s_pict.png') center / cover no-repeat;
+      #9ED98A url('assets/bear-and-animal-friends.png') center / cover no-repeat;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px;
   }
   .tr-title {
@@ -673,7 +673,7 @@
   <!-- HOME -->
   <section class="screen active" id="home">
     <div class="card hero mush">
-      <img class="bear-photo" src="https://files.zenseai.io/creative-studio/58cef55d-2c00-4012-be63-7360f8fed9bd/2026-11-18_7525_0_Cute_warm_children_s_picture_b.png" alt="小熊波波和動物朋友的合照" decoding="async">
+      <img class="bear-photo" src="assets/bear-and-animal-friends.png" alt="小熊波波和動物朋友的合照" decoding="async">
       <div>
         <h1>波波和動物朋友</h1>
         <p>我們一起運用「<strong style="color:var(--ba)">把</strong>」字句闖關吧！</p>
@@ -711,7 +711,7 @@
     <div class="stage-head"><span class="emo">🧩</span><div><h2>第一關：詞語排排坐</h2></div></div>
     <div class="card intro-card">
       <p class="intro-text">小熊波波的房間亂糟糟，請你跟動物們一起幫助牠吧！</p>
-      <img class="intro-img" src="https://files.zenseai.io/creative-studio/fedd2259-814b-447e-90e9-0369e6119168/2026-11-18_7526_0_Cute_warm_children_s_picture_b.png" alt="小熊波波亂糟糟的房間：書本、玩具、衣服、垃圾、牀鋪都亂糟糟，窗戶沒關好" decoding="async">
+      <img class="intro-img" src="assets/messy-room.png" alt="小熊波波亂糟糟的房間：書本、玩具、衣服、垃圾、牀鋪都亂糟糟，窗戶沒關好" decoding="async">
     </div>
     <div class="room" id="room" aria-label="波波的房間"></div>
     <div class="q-top">
@@ -902,7 +902,7 @@
 <div class="treasure-ov" id="treasureOv" hidden role="dialog" aria-modal="true" aria-labelledby="trTitle">
   <h2 class="tr-title" id="trTitle">🎉 恭喜你通過第二關！🎉</h2>
   <div class="tr-wrap">
-    <div class="tr-photo"><img src="https://files.zenseai.io/composer/10938/b7e443a3-468b-4b92-b649-b6d462184dee/IMG_5339.jpg" alt="2A班去旅行的合照" decoding="async"></div>
+    <div class="tr-photo"><img src="assets/class-trip.jpg" alt="2A班去旅行的合照" decoding="async"></div>
     <div class="chest" aria-hidden="true"><div class="glow"></div><div class="lid"></div><div class="base"><span class="lock-dot"></span></div></div>
   </div>
   <p class="tr-sub"><span>🎊 寶箱打開了！🪎🎊</span><span>原來是我們去旅行時的合照呢！📸 💕</span></p>
@@ -1006,17 +1006,16 @@ document.addEventListener('DOMContentLoaded', () => {
     { e: '📚', n: '書本' }, { e: '🧸', n: '玩具' }, { e: '👕', n: '衣服' },
     { e: '🗑️', n: '垃圾' }, { e: '🪟', n: '窗戶' }, { e: '🛏️', n: '牀鋪' }
   ];
-  // Animal action pictures (one complete cartoon each). gifts = 供詞 (1–2)
-  const IMG = 'https://files.zenseai.io/creative-studio/';
+  // Emoji illustrations are used for the animal action scenes.
   const SCENES = [
-    { id: 'dog',       name: '小狗吃肉',       emo: '🐶', img: IMG + '145f0267-c677-41bc-9c1c-41429cae95fa/2026-11-18_7324_0_One_single_complete_cartoon_sc.png', gifts: ['肉', '吃光了'] },
-    { id: 'cat',       name: '小貓喝牛奶',     emo: '🐱', img: IMG + '44b2bc99-792a-4d4a-aaea-8d4308702f24/2026-11-18_7325_0_One_single_complete_cartoon_sc.png', gifts: ['牛奶', '喝光了'] },
-    { id: 'elephant',  name: '小象救火',       emo: '🐘', img: IMG + '1f9d6fef-173c-4b07-9b11-c64045ba7d4c/2026-11-18_7326_0_One_single_complete_cartoon_sc.png', gifts: ['救熄了'] },
-    { id: 'monkeybook',name: '小猴子畫花圖書', emo: '🐵', img: IMG + '4415d186-c006-4c9a-ba53-b3bc8e7717f9/2026-11-18_7327_0_One_single_complete_cartoon_sc.png', gifts: ['圖書', '畫花了'] },
-    { id: 'mousecup',  name: '小老鼠打破水杯', emo: '🐭', img: IMG + '1095c072-4a44-4bef-945a-1f48703f5d53/2026-11-18_7328_0_One_single_complete_cartoon_sc.png', gifts: ['水杯', '打破了'] },
-    { id: 'rabbitdig', name: '小兔挖紅蘿蔔',   emo: '🐰', img: IMG + '1e94b8c0-9420-4048-a9e0-fae2240c434d/2026-11-18_7329_0_One_single_complete_cartoon_sc.png', gifts: ['紅蘿蔔', '挖出來了'] },
-    { id: 'tiger',     name: '老虎嚇小松鼠',   emo: '🐯', img: IMG + 'ad25e4da-dbef-4563-a025-8c301f05fb76/2026-11-18_7330_0_One_single_complete_cartoon_sc.png', gifts: ['小松鼠', '嚇跑了'] },
-    { id: 'snake',     name: '小蛇砌拼圖',     emo: '🐍', img: IMG + 'cede2d91-a8f7-4750-83dc-cac275065898/2026-11-18_7331_0_One_single_complete_cartoon_sc.png', gifts: ['拼圖', '砌好了'] }
+    { id: 'dog',       name: '小狗吃肉',       emo: '🐶', gifts: ['肉', '吃光了'] },
+    { id: 'cat',       name: '小貓喝牛奶',     emo: '🐱', gifts: ['牛奶', '喝光了'] },
+    { id: 'elephant',  name: '小象救火',       emo: '🐘', gifts: ['救熄了'] },
+    { id: 'monkeybook',name: '小猴子畫花圖書', emo: '🐵', gifts: ['圖書', '畫花了'] },
+    { id: 'mousecup',  name: '小老鼠打破水杯', emo: '🐭', gifts: ['水杯', '打破了'] },
+    { id: 'rabbitdig', name: '小兔挖紅蘿蔔',   emo: '🐰', gifts: ['紅蘿蔔', '挖出來了'] },
+    { id: 'tiger',     name: '老虎嚇小松鼠',   emo: '🐯', gifts: ['小松鼠', '嚇跑了'] },
+    { id: 'snake',     name: '小蛇砌拼圖',     emo: '🐍', gifts: ['拼圖', '砌好了'] }
   ];
   const sceneById = (id) => SCENES.find((s) => s.id === id);
   // 動物圖鑑 (names students may need to write)
@@ -1551,10 +1550,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------- Stage 2: write ---------- */
   function sceneHTML(sc) {
-    return '<img src="' + sc.img + '" alt="圖畫：' + sc.name + '" decoding="async" onerror="this.outerHTML=\'<span class=&quot;fallback&quot;>' + sc.emo + '</span>\'">';
+    return '<span class="fallback" role="img" aria-label="圖畫：' + sc.name + '">' + sc.emo + '</span>';
   }
-  // Preload pictures so switching is instant
-  SCENES.forEach((s) => { const im = new Image(); im.src = s.img; });
   function nextScene() {
     if (!sceneQueue.length) {
       sceneQueue = shuffle(SCENES.map((s) => s.id));
