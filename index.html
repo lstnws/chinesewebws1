@@ -651,9 +651,9 @@
 </div>
 <div class="pin-ov" id="pinOv" hidden>
   <section class="pin-card" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
-    <h2 id="pinTitle">登入</h2>
+    <h2 id="pinTitle">老師登入</h2>
     <p class="pin-prompt" id="pinPrompt"></p>
-    <p class="pin-note">密碼只在此頁面檢查，不能保護公開內容。</p>
+    <p class="pin-note">老師 PIN 只在此頁面檢查，不能保護公開內容。</p>
     <input class="pin-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" aria-label="四位數密碼">
     <div class="pin-pad" id="pinPad" aria-label="虛擬數字鍵盤"></div>
     <p class="pin-error" id="pinError" role="alert" hidden></p>
@@ -1058,12 +1058,6 @@ document.addEventListener('DOMContentLoaded', () => {
     20: '王孝妍', 21: '黃嘉葵', 22: '余侒娜', 23: '張恩嘉', 24: '王渤皓'
   };
   const NOS = Array.from({ length: 24 }, (_, i) => i + 1);
-  const STUDENT_PASSWORDS = {
-    1: '0101', 2: '0102', 3: '0103', 4: '0104', 5: '0105', 6: '0106',
-    7: '0107', 8: '0108', 9: '0109', 10: '0110', 11: '0111', 12: '0112',
-    13: '0113', 14: '0114', 15: '0115', 16: '0116', 17: '0117', 18: '0118',
-    19: '0119', 20: '0120', 21: '0121', 22: '0122', 23: '0123', 24: '0124'
-  };
   const TEACHER_PASSWORD = '9601';
   const nameOf = (n) => ROSTER[n] || '';
   const labelOf = (n) => nameOf(n) || (n + '號');
@@ -1084,11 +1078,9 @@ document.addEventListener('DOMContentLoaded', () => {
     pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 4);
     pinSubmit.disabled = pinInput.value.length !== 4;
   }
-  function openLogin(role, no) {
-    if (role === 'student') pickNo(no);
-    loginTarget = { role, no };
-    $('pinTitle').textContent = role === 'teacher' ? '老師登入' : '學生登入';
-    $('pinPrompt').textContent = role === 'teacher' ? '請輸入老師密碼' : '學號 ' + no + ' 號，請輸入四位數密碼';
+  function openTeacherLogin() {
+    loginTarget = true;
+    $('pinPrompt').textContent = '請輸入老師密碼';
     pinInput.value = '';
     pinSubmit.disabled = true;
     $('pinError').hidden = true;
@@ -1098,14 +1090,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function closeLogin() {
     $('pinOv').hidden = true;
-    loginTarget = null;
+    loginTarget = false;
   }
   function finishLogin() {
     if (!loginTarget || pinInput.value.length !== 4) return;
-    const valid = loginTarget.role === 'teacher'
-      ? pinInput.value === TEACHER_PASSWORD
-      : pinInput.value === STUDENT_PASSWORDS[loginTarget.no];
-    if (!valid) {
+    if (pinInput.value !== TEACHER_PASSWORD) {
       $('pinError').textContent = '密碼不正確，請再試一次。';
       $('pinError').hidden = false;
       pinInput.value = '';
@@ -1114,14 +1103,13 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const isTeacher = loginTarget.role === 'teacher';
-    if (isTeacher) {
-      sessionStorage.setItem('ba2a_teacher_view', 'true');
-      window.location.href = 'teacher.html';
-      closeLogin();
-      return;
-    }
-    studentNo = loginTarget.no;
+    sessionStorage.setItem('ba2a_teacher_view', 'true');
+    window.location.href = 'teacher.html';
+    closeLogin();
+  }
+  function startStudentSession(no) {
+    if (!NOS.includes(no)) return;
+    studentNo = no;
     pickedNo = studentNo;
     activeSubmissionId = '';
     showNames = false;
@@ -1130,9 +1118,8 @@ document.addEventListener('DOMContentLoaded', () => {
     lsSet('ba2a_no', String(studentNo));
     $('cover').hidden = true;
     document.body.classList.remove('cover-open');
-    closeLogin();
     loadProg();
-    notify(isTeacher ? '老師登入成功！' : '歡迎你，' + (nameOf(studentNo) || studentNo + '號同學') + '！', 'success');
+    notify('歡迎你，' + (nameOf(studentNo) || studentNo + '號同學') + '！', 'success');
   }
   pinInput.addEventListener('input', updatePinSubmit);
   pinInput.addEventListener('keydown', (event) => {
@@ -1168,7 +1155,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const b = document.createElement('button');
       b.className = 'no-btn'; b.type = 'button'; b.dataset.no = i; b.textContent = i;
       b.setAttribute('aria-label', i + ' 號'); b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', () => openLogin('student', i));
+      b.addEventListener('click', () => {
+        pickNo(i);
+        startStudentSession(i);
+      });
       g.appendChild(b);
     });
     const teacherButton = document.createElement('button');
@@ -1176,7 +1166,7 @@ document.addEventListener('DOMContentLoaded', () => {
     teacherButton.type = 'button';
     teacherButton.textContent = 'T';
     teacherButton.setAttribute('aria-label', '老師登入');
-    teacherButton.addEventListener('click', () => openLogin('teacher'));
+    teacherButton.addEventListener('click', openTeacherLogin);
     g.appendChild(teacherButton);
     const last = parseInt(lsGet('ba2a_no'), 10);
     if (NOS.includes(last)) pickNo(last);
@@ -1188,7 +1178,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   $('coverGo').addEventListener('click', () => {
     if (!pickedNo) return;
-    openLogin('student', pickedNo);
+    startStudentSession(pickedNo);
   });
   $('noBtn').addEventListener('click', openCover);
 
